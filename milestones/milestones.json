@@ -1,0 +1,95 @@
+{
+ "task_id": "18094",
+ "stages": [
+  {
+   "id": "M1",
+   "name": "基线复现与契约冻结",
+   "deps": [],
+   "outputs": [
+    "task/initial",
+    "task/docs/BASELINE.md",
+    "task/docs/repro.md",
+    "verifier/goldens/legacy_test_contracts.py"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m1.py",
+   "estimated_min": 25
+  },
+  {
+   "id": "M2",
+   "name": "第 1 轮 R1 处方安全",
+   "deps": [
+    "M1"
+   ],
+   "outputs": [
+    "solution/reference/records/views.py",
+    "verifier/goldens/gen_data.py"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m2.py",
+   "estimated_min": 75
+  },
+  {
+   "id": "M3",
+   "name": "第 2 轮 R2 数据互通",
+   "deps": [
+    "M2"
+   ],
+   "outputs": [
+    "solution/reference/records/views.py",
+    "solution/reference/emr_site/urls.py",
+    "verifier/goldens/schema_baseline.json"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m3.py",
+   "estimated_min": 60
+  },
+  {
+   "id": "M4",
+   "name": "第 3 轮 R3 合规与审计 + 索引",
+   "deps": [
+    "M3"
+   ],
+   "outputs": [
+    "solution/reference/records/views.py",
+    "solution/reference/records/migrations/0002_perf_indexes.py",
+    "solution/reference/emr_site/urls.py"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m4.py",
+   "estimated_min": 90
+  },
+  {
+   "id": "M5",
+   "name": "回归、判别、变异与打包交付",
+   "deps": [
+    "M4"
+   ],
+   "outputs": [
+    "verifier/report.json",
+    "verifier/starter-report.json",
+    "verifier/discrimination-report.json",
+    "verifier/mutation-report.json",
+    "solution/reference-solution.patch",
+    "MANIFEST.sha256"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m5.py",
+   "estimated_min": 60
+  }
+ ],
+ "edges": [
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "M4",
+   "M5"
+  ]
+ ],
+ "dag_ascii": "M1 基线复现与契约冻结 -> M2 R1 处方安全 -> M3 R2 数据互通 -> M4 R3 合规审计+索引 -> M5 回归/判别/变异/交付"
+}
