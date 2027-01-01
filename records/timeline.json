@@ -1,0 +1,169 @@
+{
+ "task_id": "18094",
+ "generated_at": "2027-01-01T17:16:06Z",
+ "note": "completed_at = artifact file mtime in UTC (real filesystem timestamps); verifier durations from actual report JSON.",
+ "started_local": "2027-01-01 22:19 +08 (14:19:47Z, claim start by W4-18094)",
+ "verifier_reference": {
+  "elapsed_seconds": 47.1,
+  "seed_seconds": 10.0
+ },
+ "verifier_starter": {
+  "elapsed_seconds": 35.5,
+  "seed_seconds": 8.9
+ },
+ "stages": [
+  {
+   "stage": "M1_initial",
+   "description": "initial 基线工作区（models/views/migrations/scripts/legacy tests）",
+   "artifact": "task/initial/records/views.py",
+   "completed_at": "2027-01-01T14:35:05Z",
+   "epoch": 1798814105.3,
+   "elapsed_from_prev_s": 0.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "M1_legacy_tests",
+   "description": "20 条 legacy 契约测试冻结脚本",
+   "artifact": "task/initial/tests/legacy/test_contracts.py",
+   "completed_at": "2027-01-01T14:35:57Z",
+   "epoch": 1798814157.1,
+   "elapsed_from_prev_s": 51.8,
+   "wait_seconds": 51.8
+  },
+  {
+   "stage": "M2_reference_r1",
+   "description": "参考解 R1 处方安全视图（reference）",
+   "artifact": "solution/reference/records/views.py",
+   "completed_at": "2027-01-01T14:38:34Z",
+   "epoch": 1798814315.0,
+   "elapsed_from_prev_s": 157.9,
+   "wait_seconds": 157.9
+  },
+  {
+   "stage": "M3_reference_r2",
+   "description": "参考解 R2（FHIR + abnormal）路由",
+   "artifact": "solution/reference/emr_site/urls.py",
+   "completed_at": "2027-01-01T14:38:48Z",
+   "epoch": 1798814328.0,
+   "elapsed_from_prev_s": 13.0,
+   "wait_seconds": 13.0
+  },
+  {
+   "stage": "M4_migration_indexes",
+   "description": "参考解 R3 索引迁移 0002_perf_indexes.py",
+   "artifact": "solution/reference/records/migrations/0002_perf_indexes.py",
+   "completed_at": "2027-01-01T14:38:48Z",
+   "epoch": 1798814328.0,
+   "elapsed_from_prev_s": 0.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "M2_golden_gen",
+   "description": "golden：gen_data.py 副本",
+   "artifact": "verifier/goldens/gen_data.py",
+   "completed_at": "2027-01-01T15:57:50Z",
+   "epoch": 1798819070.1,
+   "elapsed_from_prev_s": 4742.1,
+   "wait_seconds": 4742.1
+  },
+  {
+   "stage": "M1_seed_data",
+   "description": "确定性数据生成器 + 全量 seed 脚本",
+   "artifact": "task/initial/scripts/seed.py",
+   "completed_at": "2027-01-01T16:10:39Z",
+   "epoch": 1798819839.4,
+   "elapsed_from_prev_s": 769.3,
+   "wait_seconds": 769.3
+  },
+  {
+   "stage": "V_verifier_code",
+   "description": "独立 verifier（run_verifier.py + oracle.py + goldens）",
+   "artifact": "verifier/run_verifier.py",
+   "completed_at": "2027-01-01T16:37:05Z",
+   "epoch": 1798821425.7,
+   "elapsed_from_prev_s": 1586.3,
+   "wait_seconds": 1586.3
+  },
+  {
+   "stage": "V_reference_report",
+   "description": "verifier 参考解 62/62 PASS",
+   "artifact": "verifier/report.json",
+   "completed_at": "2027-01-01T16:49:28Z",
+   "epoch": 1798822168.2,
+   "elapsed_from_prev_s": 742.5,
+   "wait_seconds": 742.5
+  },
+  {
+   "stage": "V_starter_report",
+   "description": "verifier 初始态 21/62 FAIL",
+   "artifact": "verifier/starter-report.json",
+   "completed_at": "2027-01-01T16:50:03Z",
+   "epoch": 1798822203.9,
+   "elapsed_from_prev_s": 35.7,
+   "wait_seconds": 35.7
+  },
+  {
+   "stage": "V_trial",
+   "description": "三档脚本化试做 + 真实模型试做记录",
+   "artifact": "trial/trial.json",
+   "completed_at": "2027-01-01T17:05:46Z",
+   "epoch": 1798823146.0,
+   "elapsed_from_prev_s": 942.1,
+   "wait_seconds": 942.1
+  },
+  {
+   "stage": "V_discrimination",
+   "description": "9 变体判别报告（ALT PASS，S1–S8 FAIL）",
+   "artifact": "verifier/discrimination-report.json",
+   "completed_at": "2027-01-01T17:06:50Z",
+   "epoch": 1798823211.0,
+   "elapsed_from_prev_s": 65.0,
+   "wait_seconds": 65.0
+  },
+  {
+   "stage": "V_mutation",
+   "description": "12 逻辑变异体报告",
+   "artifact": "verifier/mutation-report.json",
+   "completed_at": "2027-01-01T17:06:50Z",
+   "epoch": 1798823211.0,
+   "elapsed_from_prev_s": 0.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_milestones",
+   "description": "5 个里程碑检查点记录",
+   "artifact": "logs/milestones.log",
+   "completed_at": "2027-01-01T17:07:58Z",
+   "epoch": 1798823278.2,
+   "elapsed_from_prev_s": 67.2,
+   "wait_seconds": 67.2
+  },
+  {
+   "stage": "V_manifest",
+   "description": "MANIFEST.sha256",
+   "artifact": "MANIFEST.sha256",
+   "completed_at": "2027-01-01T17:16:06Z",
+   "epoch": 1798823766.2,
+   "elapsed_from_prev_s": 488.0,
+   "wait_seconds": 488.0
+  },
+  {
+   "stage": "V_package_report",
+   "description": "打包自检 package-report.json",
+   "artifact": "package-report.json",
+   "completed_at": "2027-01-01T17:16:06Z",
+   "epoch": 1798823766.4,
+   "elapsed_from_prev_s": 0.2,
+   "wait_seconds": 0.2
+  },
+  {
+   "stage": "V_check_package_log",
+   "description": "logs/check_package.log",
+   "artifact": "logs/check_package.log",
+   "completed_at": "2027-01-01T17:16:06Z",
+   "epoch": 1798823766.4,
+   "elapsed_from_prev_s": 0.0,
+   "wait_seconds": 0.0
+  }
+ ]
+}

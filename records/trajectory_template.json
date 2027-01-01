@@ -1,0 +1,63 @@
+{
+ "task_id": "18094",
+ "trajectory_version": 1,
+ "fields": [
+  "step",
+  "phase",
+  "action",
+  "command_or_path",
+  "started_at",
+  "ended_at",
+  "wait_seconds",
+  "token_estimate",
+  "result",
+  "evidence"
+ ],
+ "example_steps": [
+  {
+   "step": 1,
+   "phase": "M1",
+   "action": "migrate + full seed initial",
+   "command_or_path": "manage.py migrate && scripts/seed.py",
+   "wait_seconds": 9.4,
+   "result": "20,000 patients / 30,000 encounters / ... / 7,000 allergies seeded",
+   "evidence": "logs/verifier-starter.log"
+  },
+  {
+   "step": 2,
+   "phase": "M2",
+   "action": "implement R1 prescription safety",
+   "command_or_path": "solution/reference/records/views.py",
+   "wait_seconds": 0,
+   "result": "R group 12/12 on reference; S1 only-R1 variant passes R group and fails R2/R3",
+   "evidence": "verifier/report.json (R01-R12); verifier/discrimination-report.json#S1"
+  },
+  {
+   "step": 3,
+   "phase": "M3",
+   "action": "implement R2 FHIR + read-time abnormal",
+   "command_or_path": "solution/reference/records/views.py; emr_site/urls.py",
+   "wait_seconds": 0,
+   "result": "I group 12/12; 50 stale stored_flag rows still computed at read time",
+   "evidence": "verifier/report.json (I01-I12)"
+  },
+  {
+   "step": 4,
+   "phase": "M4",
+   "action": "implement R3 finalize lock + hash-chain audit + masking + indexes",
+   "command_or_path": "0002_perf_indexes.py; records/views.py",
+   "wait_seconds": 0,
+   "result": "A group 14/14, C group 6/6; 7 indexes valid; EXPLAIN no Seq Scan",
+   "evidence": "verifier/report.json (A01-A14, C01-C06)"
+  },
+  {
+   "step": 5,
+   "phase": "M5",
+   "action": "verifier + discrimination + mutation + package",
+   "command_or_path": "verifier/run_verifier.py; verifier/check_discrimination.py; tools/mutate_tests.py; tools/check_package.py",
+   "wait_seconds": 39.3,
+   "result": "62/62 PASS; ALT 62/62; S1-S8 FAIL; 12/12 mutants killed",
+   "evidence": "logs/check_package.log"
+  }
+ ]
+}
