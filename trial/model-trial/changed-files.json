@@ -1,0 +1,40 @@
+{
+ "base": "task/initial",
+ "workspace": "workspace-final",
+ "added": [
+  "records/migrations/0002_core_indexes.py"
+ ],
+ "modified": [
+  "emr_site/urls.py",
+  "records/models.py",
+  "records/views.py"
+ ],
+ "deleted": [],
+ "counts": {
+  "added": 1,
+  "modified": 3,
+  "deleted": 0
+ },
+ "files": [
+  {
+   "path": "emr_site/urls.py",
+   "status": "modified",
+   "bytes": 1596
+  },
+  {
+   "path": "records/migrations/0002_core_indexes.py",
+   "status": "added",
+   "bytes": 1378
+  },
+  {
+   "path": "records/models.py",
+   "status": "modified",
+   "bytes": 7254
+  },
+  {
+   "path": "records/views.py",
+   "status": "modified",
+   "bytes": 25993
+  }
+ ]
+}

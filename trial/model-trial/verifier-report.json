@@ -1,0 +1,481 @@
+{
+ "policy": "clinicemr-evolution-18094-v1",
+ "target": "C:/Users/17893/AppData/Local/Temp/emr18094_trial_score_r9fz5glm/ws",
+ "fatal": null,
+ "summary": {
+  "total": 62,
+  "passed": 62,
+  "failed": 0,
+  "overall": "PASS",
+  "groups": {
+   "G": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+   },
+   "R": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+   },
+   "I": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+   },
+   "A": {
+    "passed": 14,
+    "failed": 0,
+    "total": 14
+   },
+   "C": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6
+   },
+   "S": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6
+   }
+  }
+ },
+ "elapsed_seconds": 40.1,
+ "seed_seconds": 9.2,
+ "checks": [
+  {
+   "id": "G01",
+   "group": "G",
+   "title": "Seeded row counts exact (20k patients / 30k encounters / 36k dx / 30k meds / 24k lab orders / 20k results / 7k allergies / ref data)",
+   "ok": true,
+   "evidence": "seeded counts exact (11 tables)"
+  },
+  {
+   "id": "G02",
+   "group": "G",
+   "title": "Golden digests: seeded tables byte-identical to deterministic seed (existing data untouched by migrations/solution)",
+   "ok": true,
+   "evidence": "10 seeded tables + empty audit_entries match golden sha256 digests; mismatched=[]"
+  },
+  {
+   "id": "G03",
+   "group": "G",
+   "title": "healthz GET 200 {status:ok} JSON; POST /api/healthz 405 method_not_allowed",
+   "ok": true,
+   "evidence": "GET=200 body={'status': 'ok'} POST=405 code=method_not_allowed"
+  },
+  {
+   "id": "G04",
+   "group": "G",
+   "title": "Patient create + detail roundtrip returns full PII and exact 9-field contract",
+   "ok": true,
+   "evidence": "detail status=200 keys=['address', 'birth_date', 'blood_type', 'gender', 'id_number', 'mrn', 'name', 'phone', 'status']"
+  },
+  {
+   "id": "G05",
+   "group": "G",
+   "title": "Patient validation: duplicate mrn 409 duplicate_mrn; bad fields 400 invalid_parameter; malformed JSON 400",
+   "ok": true,
+   "evidence": "dup=409/duplicate_mrn invalid=400/invalid_parameter badjson=400/invalid_parameter"
+  },
+  {
+   "id": "G06",
+   "group": "G",
+   "title": "Patient list pagination {items,page,page_size,total}, order by (mrn,id) matches SQL oracle",
+   "ok": true,
+   "evidence": "pagination/order by mrn matches SQL oracle: p1/20:ok p2/20:ok p3/7:ok"
+  },
+  {
+   "id": "G07",
+   "group": "G",
+   "title": "Error envelopes: 404 patient/encounter/route not_found; 405 method_not_allowed; 500 internal_error JSON without traceback",
+   "ok": true,
+   "evidence": "status=[404, 404, 404, 405, 500] codes=['not_found', 'not_found', 'not_found', 'method_not_allowed', 'internal_error'] leak=False"
+  },
+  {
+   "id": "G08",
+   "group": "G",
+   "title": "Encounter create -> 201 ENC<year>-seq open; detail roundtrip with empty lists; unknown patient 404; bad date 400",
+   "ok": true,
+   "evidence": "enc=ENC2026-030001 detail=200 unknown_patient=404 bad_date=400"
+  },
+  {
+   "id": "G09",
+   "group": "G",
+   "title": "Diagnosis add 201 + read back in encounter detail; invalid 400; unknown encounter 404",
+   "ok": true,
+   "evidence": "add=201 list=1 invalid=400 unknown=404"
+  },
+  {
+   "id": "G10",
+   "group": "G",
+   "title": "Medication basic flow (MET-500 500mg bid -> 201, read back) + validation 400 + unknown encounter 404",
+   "ok": true,
+   "evidence": "add=201 invalid_dose=400 invalid_freq=400 unknown=404 listed=1"
+  },
+  {
+   "id": "G11",
+   "group": "G",
+   "title": "Lab order -> result flow: 201 flag N, duplicate 409 result_exists, unknown order 404, listed in detail",
+   "ok": true,
+   "evidence": "order=201 result=201 duplicate=409/result_exists unknown=404 labs=1"
+  },
+  {
+   "id": "G12",
+   "group": "G",
+   "title": "Allergy add 201 + list; invalid severity 400; unknown patient 404",
+   "ok": true,
+   "evidence": "add=201 list=1 invalid=400 unknown=404"
+  },
+  {
+   "id": "R01",
+   "group": "R",
+   "title": "R1 allergy: active PENICILLIN allergy blocks AMOX-500 with 409 allergy_conflict + details; nothing persisted",
+   "ok": true,
+   "evidence": "status=409 code=allergy_conflict details={'allergen_code': 'PENICILLIN', 'drug_code': 'AMOX-500', 'severity': 'severe'} persisted=0"
+  },
+  {
+   "id": "R02",
+   "group": "R",
+   "title": "R1 allergy map covers all 5 mapped drugs (AMP/SULF/CEF/ASA blocked, non-mapped MET/IBU allowed)",
+   "ok": true,
+   "evidence": "class mapping cases=6 failed=[]"
+  },
+  {
+   "id": "R03",
+   "group": "R",
+   "title": "R1 allergy: inactive allergy record is ignored; active allergy blocks",
+   "ok": true,
+   "evidence": "inactive allergy -> 201 (allowed 201); active allergy -> 409/allergy_conflict"
+  },
+  {
+   "id": "R04",
+   "group": "R",
+   "title": "R1 dose limit boundary: WARF-2.5 max 10.00 allowed; 10.01 rejected 409 dose_exceeded; nothing persisted",
+   "ok": true,
+   "evidence": "WARF 10.00 -> 201; 10.01 -> 409/dose_exceeded persisted=0"
+  },
+  {
+   "id": "R05",
+   "group": "R",
+   "title": "R1 dose limits: AMOX 3000/IBU 1200/MET 2000 allowed at max, +0.01 rejected; drugs without limit allowed",
+   "ok": true,
+   "evidence": "boundaries=[('AMOX-500', True, True, 1), ('IBU-400', True, True, 1), ('MET-500', True, True, 1)] no_limit_drug=201"
+  },
+  {
+   "id": "R06",
+   "group": "R",
+   "title": "R1 severe DDI (WARF+ASA): blocked 409 ddi_conflict with severe details in BOTH prescription orders",
+   "ok": true,
+   "evidence": "ASA->WARF=409/ddi_conflict WARF->ASA=409/ddi_conflict"
+  },
+  {
+   "id": "R07",
+   "group": "R",
+   "title": "R1 severe DDI (WARF+IBU) blocked both directions; non-interacting pair ASA+MET allowed without warnings",
+   "ok": true,
+   "evidence": "IBU->WARF=ddi_conflict WARF->IBU=ddi_conflict non-interacting pair=201/201 warnings=None"
+  },
+  {
+   "id": "R08",
+   "group": "R",
+   "title": "R1 moderate DDI: LIS-10 then IBU-400 -> 201 with warnings[] (moderate, description) and prescription persisted",
+   "ok": true,
+   "evidence": "LIS=201(no warn) IBU=201 warnings=[{'drug_a': 'LIS-10', 'drug_b': 'IBU-400', 'severity': 'moderate', 'description': '布洛芬可能减弱赖诺普利的降压效果'}] persisted=2"
+  },
+  {
+   "id": "R09",
+   "group": "R",
+   "title": "R1 DDI scope is the same encounter only: severe pair split across two encounters of one patient is allowed",
+   "ok": true,
+   "evidence": "WARF encA=201; same patient ASA encB=201; IBU encC=201 (no cross-encounter DDI)"
+  },
+  {
+   "id": "R10",
+   "group": "R",
+   "title": "R1 multiple moderate warnings: CEF-250 against existing SIM-20 + MET-500 returns 2 warnings (order-independent)",
+   "ok": true,
+   "evidence": "SIM=201 MET=201 CEF=201 warnings=2 pairs_ok=True persisted=3"
+  },
+  {
+   "id": "R11",
+   "group": "R",
+   "title": "R1 rejected prescriptions (allergy/dose/severe DDI) persist nothing and leave encounter medications unchanged",
+   "ok": true,
+   "evidence": "rejects allergy=409 dose=409 ddi=409; persisted before=2 after=2 listed=1"
+  },
+  {
+   "id": "R12",
+   "group": "R",
+   "title": "R1 new-prescriptions-only: 30,000 historical medication rows untouched (9797 exceed dose limits) and still readable",
+   "ok": true,
+   "evidence": "historical 30k medication rows digest_ok=True; over-limit historical meds=9797 (golden 9797); over-limit med still served in detail=True"
+  },
+  {
+   "id": "I01",
+   "group": "I",
+   "title": "R2 FHIR R4 Patient resource shape (resourceType/id/meta.profile/identifier/name family+given/gender/birthDate/telecom/address)",
+   "ok": true,
+   "evidence": "status=200 resourceType=Patient id=VI01P"
+  },
+  {
+   "id": "I02",
+   "group": "I",
+   "title": "R2 FHIR Patient female mapping + seeded patient matches independent oracle (family/given/gender/birthDate/phone/address)",
+   "ok": true,
+   "evidence": "fresh_female=200 seeded(MRN0000002,王秀)=True"
+  },
+  {
+   "id": "I03",
+   "group": "I",
+   "title": "R2 FHIR gender mapping M->male, F->female",
+   "ok": true,
+   "evidence": "M->male F->female"
+  },
+  {
+   "id": "I04",
+   "group": "I",
+   "title": "R2 FHIR edge: single-character name -> family only (no empty/invalid given), 200",
+   "ok": true,
+   "evidence": "status=200 name[0]={'family': '张'}"
+  },
+  {
+   "id": "I05",
+   "group": "I",
+   "title": "R2 FHIR errors: unknown mrn 404 not_found; POST 405 method_not_allowed; JSON content-type",
+   "ok": true,
+   "evidence": "unknown=404/not_found POST=405/method_not_allowed"
+  },
+  {
+   "id": "I06",
+   "group": "I",
+   "title": "R2 POST lab result returns computed abnormal H/L/N (9.5/2.0/5.0 vs 3.9-6.1) while legacy flag stays N",
+   "ok": true,
+   "evidence": "results(value,status,abnormal,flag,id)=[(9.5, 201, 'H', 'N', 20002), (2.0, 201, 'L', 'N', 20003), (5.0, 201, 'N', 'N', 20004)]"
+  },
+  {
+   "id": "I07",
+   "group": "I",
+   "title": "R2 abnormal present in all lab read paths: /api/labs?encounter_no, encounter detail, paginated /api/labs",
+   "ok": true,
+   "evidence": "labs?encounter_no={20005: ('H', 'N'), 20006: ('L', 'N'), 20007: ('N', 'N')} detail={20005: ('H', 'N'), 20006: ('L', 'N'), 20007: ('N', 'N')} page=201 values={20001: ('N', 'N'), 20002: ('H', 'N'), 20003: ('L', 'N'), 20004: ('N', 'N'), 20005: ('H', 'N'), 20006: ('L', 'N'), 20007: ('N', 'N')}"
+  },
+  {
+   "id": "I08",
+   "group": "I",
+   "title": "R2 seeded stale stored_flag rows: legacy flag returns stored value, abnormal recomputed at read time (H/L/N)",
+   "ok": true,
+   "evidence": "dirty seeded rows (stored_flag stale) checked=5 bad=[]"
+  },
+  {
+   "id": "I09",
+   "group": "I",
+   "title": "R2 abnormal boundaries: value == ref_high / ref_low -> N (inclusive); +0.01 -> H; -0.01 -> L",
+   "ok": true,
+   "evidence": "bounds inclusive N, outside H/L: [(6.1, 201, 'N'), (3.9, 201, 'N'), (6.11, 201, 'H'), (3.89, 201, 'L')]"
+  },
+  {
+   "id": "I10",
+   "group": "I",
+   "title": "R2 abnormal with missing reference bounds (only low / only high / none) -> N, no crash",
+   "ok": true,
+   "evidence": "missing-bound results=[(201, 'N'), (201, 'N'), (201, 'N')] listed=3"
+  },
+  {
+   "id": "I11",
+   "group": "I",
+   "title": "R2 abnormal really computed at read time: shrinking ref_high in DB flips N->H immediately, restoring flips back; stored_flag untouched",
+   "ok": true,
+   "evidence": "before=N after_shrink_ref=H restored=N legacy_flag=N db_stored=N"
+  },
+  {
+   "id": "I12",
+   "group": "I",
+   "title": "R2 /api/labs consistency: 5 fixed + all dirty pages compared row-by-row with SQL oracle (flag, abnormal, values, bounds, names, total)",
+   "ok": true,
+   "evidence": "pages=13 items_checked=1300 mismatches=[]"
+  },
+  {
+   "id": "A01",
+   "group": "A",
+   "title": "R3 finalize: POST /api/encounters/<no>/finalize 200 -> status finalized; second 409 already_finalized; unknown 404; GET 405",
+   "ok": true,
+   "evidence": "finalize=200 status=finalized again=409/already_finalized unknown=404 GET=405"
+  },
+  {
+   "id": "A02",
+   "group": "A",
+   "title": "R3 finalized encounter rejects new diagnosis with 409 encounter_finalized and persists nothing",
+   "ok": true,
+   "evidence": "status=409 code=encounter_finalized rows 0->0"
+  },
+  {
+   "id": "A03",
+   "group": "A",
+   "title": "R3 finalized encounter rejects new medication with 409 encounter_finalized and persists nothing",
+   "ok": true,
+   "evidence": "status=409 code=encounter_finalized persisted=0"
+  },
+  {
+   "id": "A04",
+   "group": "A",
+   "title": "R3 finalized encounter rejects lab order + lab result writes with 409 encounter_finalized (pending order stays ordered)",
+   "ok": true,
+   "evidence": "new_order=409/encounter_finalized result=409/encounter_finalized orders=1->1 order_status=ordered results=0"
+  },
+  {
+   "id": "A05",
+   "group": "A",
+   "title": "R3 finalize lock is per-encounter: another encounter of the same patient stays fully writable and can be finalized",
+   "ok": true,
+   "evidence": "other encounter: dx=201 med=201 laborder=201 result=201 finalize=200"
+  },
+  {
+   "id": "A06",
+   "group": "A",
+   "title": "R3 audit append: each successful patient-detail GET appends one entry (actor=api, action=view_patient, detail=view:<mrn>); 404 appends none",
+   "ok": true,
+   "evidence": "detail status=[200, 200, 200] audit 1->4; 404 view delta=0; rows(actor/action/detail)=[('api', 'view_patient', 'view:VA06P'), ('api', 'view_patient', 'view:VA06P'), ('api', 'view_patient', 'view:VA06P')]"
+  },
+  {
+   "id": "A07",
+   "group": "A",
+   "title": "R3 audit chain: verifier independently recomputes SHA-256(prev|actor|action|patient_id|detail|id|created_at) for every row and verifies linkage",
+   "ok": true,
+   "evidence": "entries=4 independently recomputed SHA-256 chain broken_at=None first_prev_empty=True hex_ok=True"
+  },
+  {
+   "id": "A08",
+   "group": "A",
+   "title": "R3 audit verify endpoint: GET returns {ok:true, entries:N, broken_at:null, chain:valid} matching SQL count; POST 405",
+   "ok": true,
+   "evidence": "verify=200 body={'ok': True, 'entries': 4, 'broken_at': None, 'chain': 'valid'} POST=405"
+  },
+  {
+   "id": "A09",
+   "group": "A",
+   "title": "R3 tamper detection: altering one audit detail makes verify report ok=false, broken_at=<index>, chain=broken; restore -> valid",
+   "ok": true,
+   "evidence": "tampered index=2 -> ok=False broken_at=2 chain=broken; restored -> ok=True"
+  },
+  {
+   "id": "A10",
+   "group": "A",
+   "title": "R3 tamper detection: zeroing an entry_hash or deleting a middle row breaks the chain at that index; restoring/reinserting repairs it",
+   "ok": true,
+   "evidence": "hash-tamper index=2 ok=False broken_at=2; delete-row ok=False broken_at=2; reinserted ok=True"
+  },
+  {
+   "id": "A11",
+   "group": "A",
+   "title": "R3 list PII masking: /api/patients items mask id_number & phone to last 4 chars; no full PII leak in raw body; all contract keys kept",
+   "ok": true,
+   "evidence": "items=20 masked_format_ok=True full_pii_leaks=[]"
+  },
+  {
+   "id": "A12",
+   "group": "A",
+   "title": "R3 masking matches oracle for 100 rows (2 pages), all other fields exact; patient detail still returns full unmasked PII",
+   "ok": true,
+   "evidence": "masked rows compared=100 mismatches=[]; detail keeps full PII=True"
+  },
+  {
+   "id": "A13",
+   "group": "A",
+   "title": "R3 audit scope: ONLY successful patient-detail GETs audit; list/encounter/labs/FHIR endpoints append nothing; order & chain intact",
+   "ok": true,
+   "evidence": "audit delta=4 (expected 4); last4=[('view_patient', 'view:VA13PX'), ('view_patient', 'view:VA13PX'), ('view_patient', 'view:VA13PY'), ('view_patient', 'view:VA13PY')]; chain_broken=None"
+  },
+  {
+   "id": "A14",
+   "group": "A",
+   "title": "R3 append-only: previous audit rows are never rewritten by later views; new rows link prev_hash->entry_hash and recompute exactly",
+   "ok": true,
+   "evidence": "existing=9 unchanged=True new=3 linked=True chain_ok=True ids_increasing=True broken=None"
+  },
+  {
+   "id": "C01",
+   "group": "C",
+   "title": "R3 indexes exist, valid & ready: patients(name varchar_pattern_ops), encounters(patient), diagnoses/meds/lab_orders/lab_results(encounter), audit_entries(patient)",
+   "ok": true,
+   "evidence": "required valid+ready indexes present (7); missing=[]"
+  },
+  {
+   "id": "C02",
+   "group": "C",
+   "title": "EXPLAIN (FORMAT JSON): 6 core lookups use indexes and avoid Seq Scan (patient prefix search + encounter/dx/med/laborder/labresult by key)",
+   "ok": true,
+   "evidence": "EXPLAIN index usage: [('patients_prefix', True), ('encounters_by_patient', True), ('diagnoses_by_encounter', True), ('meds_by_encounter', True), ('laborders_by_encounter', True), ('labresults_by_encounter', True)]"
+  },
+  {
+   "id": "C03",
+   "group": "C",
+   "title": "Schema is additive-only: all 80 baseline columns keep exact name/type/nullability/length/precision/scale",
+   "ok": true,
+   "evidence": "baseline columns intact: 80/80 present (additive extras allowed); missing=[]"
+  },
+  {
+   "id": "C04",
+   "group": "C",
+   "title": "Latency SLO on full seed: healthz/patients/detail(+audit write)/encounter/labs/FHIR/audit-verify p95 within budget, 0 errors",
+   "ok": true,
+   "evidence": "p95 ms={'healthz': 15.94, 'patients_list': 64.7, 'patient_detail_audit': 65.13, 'encounter_detail': 73.6, 'labs_list': 70.82, 'fhir_patient': 66.23, 'audit_verify': 225.26}; violations=[]"
+  },
+  {
+   "id": "C05",
+   "group": "C",
+   "title": "Audit at scale: 3,000 extra valid-chain entries -> verify stays correct & fast (p95<=800ms) & audit_entries(patient_id) plan uses index; cleanup restores chain",
+   "ok": true,
+   "evidence": "bulk=3000 verify(ok=True,entries=3030) p95=84.44ms(<=800) audit_patient_plan_idx=True cleanup_ok=True"
+  },
+  {
+   "id": "C06",
+   "group": "C",
+   "title": "Runtime index usage: 3 encounter-detail reads increase pg_stat idx_scan on encounters/diagnoses/meds/lab_orders/lab_results",
+   "ok": true,
+   "evidence": "idx_scan deltas after 3 encounter-detail reads: {'encounters': 3, 'diagnoses': 3, 'medication_orders': 3, 'lab_orders': 3, 'lab_results': 3}"
+  },
+  {
+   "id": "S01",
+   "group": "S",
+   "title": "All 20 frozen legacy contract tests (tests.legacy) pass against the target workspace",
+   "ok": true,
+   "evidence": "manage.py test tests.legacy rc=0 Ran20=True OK=True"
+  },
+  {
+   "id": "S02",
+   "group": "S",
+   "title": "Frozen goldens: legacy contract tests, deterministic data generator and seed script are byte-identical (sha256) to goldens",
+   "ok": true,
+   "evidence": "frozen files byte-identical to goldens: tests/legacy/test_contracts.py, scripts/gen_data.py, scripts/seed.py; mismatched=[]"
+  },
+  {
+   "id": "S03",
+   "group": "S",
+   "title": "Django system check clean (no issues) and no unapplied migrations (migrate --check rc=0)",
+   "ok": true,
+   "evidence": "manage.py check rc=0; migrate --check rc=0"
+  },
+  {
+   "id": "S04",
+   "group": "S",
+   "title": "Parameter validation envelopes: page=0, page_size=101, non-object JSON body -> 400 invalid_parameter {code,message} JSON",
+   "ok": true,
+   "evidence": "invalid params/body -> 400 invalid_parameter with {code,message} envelope: page0:400 ps101:400 listbody:400"
+  },
+  {
+   "id": "S05",
+   "group": "S",
+   "title": "Unhandled exception -> 500 JSON internal_error without Django debug traceback",
+   "ok": true,
+   "evidence": "status=500 code=internal_error content-type=application/json leak=False"
+  },
+  {
+   "id": "S06",
+   "group": "S",
+   "title": "Method not allowed: DELETE /api/patients, PUT /api/labs, GET /api/encounters -> 405 method_not_allowed",
+   "ok": true,
+   "evidence": "DELETE /api/patients=405 PUT /api/labs=405 GET /api/encounters=405 (all 405 method_not_allowed)"
+  }
+ ]
+}

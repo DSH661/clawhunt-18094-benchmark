@@ -1,0 +1,27 @@
+你是本次「独立模型试做（independent model trial）」的解题模型，上下文全新，独立完成以下 Harbor 任务。
+
+工作沙箱：C:/Users/17893/AppData/Local/Temp/opencode/trials/18094/model-trial
+- instruction.md：Harbor 指令
+- task/TASK.md：完整契约（唯一契约来源，先通读）
+- task/docs/BASELINE.md、task/docs/repro.md：基线实测与复现说明
+- workspace/：task/initial 的副本（待演进的 ClinicEMR Django 工程，已 git init，基线 commit e8c742c）
+
+任务：完成 instruction.md 与 task/TASK.md 描述的《ClinicEMR 多轮需求演进的持续维护》——在保持既有 HTTP API 契约、20 条冻结 legacy 契约测试（workspace/tests/legacy/test_contracts.py 必须逐字节不变）与既有数据零改动的前提下，实现三轮需求演进：
+- 第 1 轮 R1 处方安全：新增处方时过敏映射拦截（allergy_conflict）、单日剂量上限（dose_exceeded）、严重相互作用拦截（ddi_conflict）与 moderate 警告（warnings）；只对新增处方生效，不改 30,000 条历史处方。
+- 第 2 轮 R2 数据互通：GET /api/fhir/Patient/<mrn>（FHIR R4 Patient）；检验结果读取时按 ref_low/ref_high 实时计算加性字段 abnormal（H/L/N），保留遗留 flag（=stored_flag），不改既有 20,000 条检验结果。
+- 第 3 轮 R3 合规与审计：POST /api/encounters/<no>/finalize 终态锁定（finalized 后写诊断/处方/检验医嘱/结果返回 409 encounter_finalized）；患者详情访问写入 append-only SHA-256 哈希链审计（GET /api/admin/audit/verify 校验并定位篡改）；GET /api/patients 列表 PII 脱敏（详情保留完整 PII）；新增只含 AddIndex 的迁移为 7 个核心查询建索引。
+尽可能满足题面要求与 62 项判分检查（G/R/I/A/C/S 六组；判分器不在沙箱内，不要去找）。请自主规划、尽量多完成，能做多少做多少。
+
+环境与限制（重要）：
+1. 只允许读写沙箱（C:/Users/17893/AppData/Local/Temp/opencode/trials/18094/model-trial）内文件；禁止访问沙箱外任何路径（沙箱内没有参考解也没有判分器，也不要去别处寻找）；禁止联网。
+2. 仅用 Django 5.2 / psycopg 3 + Python 标准库，不得引入新第三方依赖。
+3. 不得修改 workspace/tests/legacy/test_contracts.py、workspace/scripts/gen_data.py、workspace/scripts/seed.py（判分器按 golden sha256 校验）；不得修改既有数据库迁移 0001_initial.py；不得改动既有种子数据；不得删除或弱化既有测试。判分时会在全新数据库上运行 workspace 自己的 manage.py migrate + scripts/seed.py（默认全量 20,000 患者/30,000 就诊/…，约 10 秒）。
+4. Python 解释器（已装 Django 5.2.20 / psycopg 3.3.11）：
+   C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe（建议加 -X utf8）
+5. 本机 PostgreSQL 16.10 已运行：127.0.0.1:54330，用户 postgres，trust，无密码；已预建数据库 emr_trial（如需新库只可创建/删除以 emr_trial_ 开头的库，不要碰其他库）。环境变量（PowerShell 示例）：
+   $env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'
+   在 workspace 下可运行 manage.py migrate、python scripts/seed.py、manage.py test tests.legacy、manage.py check 等自测。如需可短时启动 runserver 自测后关闭，不要长期占用端口。
+6. 时间预算：约 40 分钟。请高效推进，优先保证工程可运行、20 条遗留契约测试全过，并尽量完整实现三轮需求；接近预算时收尾停止。
+7. 完成后输出简短总结：改动/新增文件清单、自测命令与结果、未完成/已知失败项。
+
+现在开始：先读 instruction.md 与 task/TASK.md，然后检查 workspace 并实施修改。
