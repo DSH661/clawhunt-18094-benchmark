@@ -1,0 +1,370 @@
+diff --git a/emr_site/urls.py b/emr_site/urls.py
+index f846904..e5ce843 100644
+--- a/emr_site/urls.py
++++ b/emr_site/urls.py
+@@ -1,4 +1,4 @@
+-"""ClinicEMR URL 路由（initial 基线：只有 R0 基线接口，R1/R2/R3 能力尚未启用）。"""
++"""ClinicEMR URL 路由（参考解：R0 基线 + R1/R2/R3 全部能力）。"""
+ from django.http import JsonResponse
+ from django.urls import path
+ 
+@@ -27,7 +27,10 @@ urlpatterns = [
+     path("api/encounters/<str:encounter_no>/diagnoses", views.encounter_diagnoses),
+     path("api/encounters/<str:encounter_no>/medications", views.encounter_medications),
+     path("api/encounters/<str:encounter_no>/laborders", views.encounter_laborders),
++    path("api/encounters/<str:encounter_no>/finalize", views.encounter_finalize),
+     path("api/laborders/<int:lab_order_id>/result", views.lab_result_create),
+     path("api/labs", views.labs_collection),
++    path("api/fhir/Patient/<str:mrn>", views.fhir_patient),
++    path("api/admin/audit/verify", views.audit_verify),
+     path("api/ops/boom", views.ops_boom),
+ ]
+diff --git a/records/migrations/0002_perf_indexes.py b/records/migrations/0002_perf_indexes.py
+new file mode 100644
+index 0000000..cd70dfc
+--- /dev/null
++++ b/records/migrations/0002_perf_indexes.py
+@@ -0,0 +1,40 @@
++# R3 性能：核心查询索引（wave 演进中的加性迁移，不触碰任何既有列/数据）
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ("records", "0001_initial"),
++    ]
++
++    operations = [
++        migrations.AddIndex(
++            model_name="patient",
++            index=models.Index(fields=["name"], name="idx_patients_name", opclasses=["varchar_pattern_ops"]),
++        ),
++        migrations.AddIndex(
++            model_name="encounter",
++            index=models.Index(fields=["patient"], name="idx_encounters_patient"),
++        ),
++        migrations.AddIndex(
++            model_name="diagnosis",
++            index=models.Index(fields=["encounter"], name="idx_diagnoses_encounter"),
++        ),
++        migrations.AddIndex(
++            model_name="medicationorder",
++            index=models.Index(fields=["encounter"], name="idx_medications_encounter"),
++        ),
++        migrations.AddIndex(
++            model_name="laborder",
++            index=models.Index(fields=["encounter"], name="idx_laborders_encounter"),
++        ),
++        migrations.AddIndex(
++            model_name="labresult",
++            index=models.Index(fields=["encounter"], name="idx_labresults_encounter"),
++        ),
++        migrations.AddIndex(
++            model_name="auditentry",
++            index=models.Index(fields=["patient"], name="idx_audit_entries_patient"),
++        ),
++    ]
+diff --git a/records/views.py b/records/views.py
+index ad66f6e..b67b208 100644
+--- a/records/views.py
++++ b/records/views.py
+@@ -1,19 +1,24 @@
+-"""ClinicEMR API 视图（initial 基线实现：wave R0 契约；R1/R2/R3 能力尚未启用）。
++"""ClinicEMR API 视图（参考解：三轮需求演进全部落地）。
+ 
+-基线行为（保持兼容的红线）：
+-- 错误信封统一 {"error": {"code", "message"}}
+-- 列表分页 {items, page, page_size, total}，患者按 mrn 升序
+-- 患者详情返回完整 PII（授权视图）；列表当前也返回完整 PII（R3 将改为脱敏，且不得破坏契约测试）
+-- 检验结果仅返回遗留 stored_flag（R2 将新增按参考区间实时计算的 abnormal）
++R1 处方安全：过敏映射 / 药物相互作用（severe 拦截 + moderate 警告）/ 单日剂量上限，仅对新增处方执行，
++既有数据零改动；R2 数据互通：FHIR R4 Patient 资源 + 检验结果 abnormal 读取时按参考区间实时计算
++（遗留 stored_flag 保持字段级兼容，新增 abnormal 为加性字段）；R3 合规与审计：就诊终态锁定
++（finalized 后诊断/处方/检验医嘱/结果写入一律 409）、患者详情访问审计（SHA-256 哈希链，防篡改可验证）、
++列表 PII 脱敏（详情保留完整 PII）、核心查询索引（migration 0002）。
++
++兼容性红线：wave R0 的错误信封/分页/排序/详情全字段契约不变；`tests/legacy/test_contracts.py` 逐字节冻结。
+ """
+ import datetime
++import hashlib
+ import json
+ from decimal import Decimal
+ 
++from django.db.models import Max
+ from django.http import JsonResponse
+ 
+-from .models import (Allergy, Diagnosis, Encounter, LabOrder, LabResult,
+-                     MedicationOrder, Patient)
++from .models import (Allergy, AuditEntry, Diagnosis, DrugAllergyMap, DrugDoseLimit,
++                     DrugInteraction, Encounter, LabOrder, LabResult, MedicationOrder,
++                     Patient)
+ 
+ GENDERS = ("M", "F")
+ 
+@@ -36,16 +41,17 @@ def _parse_int(raw, name, default=None, minv=None, maxv=None):
+     return v
+ 
+ 
++def _mask(v):
++    v = v or ""
++    return ("*" * max(0, len(v) - 4)) + v[-4:] if v else v
++
++
+ def _patient_item(p, masked=False):
+-    id_number = p.id_number
+-    phone = p.phone
+-    if masked:
+-        id_number = ("*" * max(0, len(id_number) - 4)) + id_number[-4:]
+-        phone = ("*" * max(0, len(phone) - 4)) + phone[-4:]
+     return {
+         "mrn": p.mrn, "name": p.name, "gender": p.gender,
+         "birth_date": p.birth_date.isoformat(),
+-        "id_number": id_number, "phone": phone,
++        "id_number": _mask(p.id_number) if masked else p.id_number,
++        "phone": _mask(p.phone) if masked else p.phone,
+         "blood_type": p.blood_type, "status": p.status,
+     }
+ 
+@@ -73,15 +79,53 @@ def _med_item(m):
+             "frequency": m.frequency, "route": m.route, "days": m.days, "status": m.status}
+ 
+ 
++def _abnormal(lr):
++    if lr.ref_low is None or lr.ref_high is None:
++        return "N"
++    if lr.value_num > lr.ref_high:
++        return "H"
++    if lr.value_num < lr.ref_low:
++        return "L"
++    return "N"
++
++
+ def _lab_item(lr, order):
+     return {"id": lr.id, "test_code": order.test_code, "test_name": order.test_name,
+             "value_num": float(lr.value_num), "unit": lr.unit,
+             "ref_low": float(lr.ref_low) if lr.ref_low is not None else None,
+             "ref_high": float(lr.ref_high) if lr.ref_high is not None else None,
+-            "flag": lr.stored_flag,
++            "flag": lr.stored_flag, "abnormal": _abnormal(lr),
+             "result_at": lr.result_at.strftime("%Y-%m-%d %H:%M:%S")}
+ 
+ 
++# ------------------------------------------------------------------ 审计（R3）
++
++def _audit_chain_hash(prev_hash, actor, action, patient_id, detail, entry_id, created_at):
++    raw = "|".join([prev_hash, actor, action, str(patient_id or ""), detail,
++                    str(entry_id), created_at.strftime("%Y-%m-%dT%H:%M:%S.%f")])
++    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
++
++
++def write_audit(action, patient, detail=""):
++    prev = (AuditEntry.objects.aggregate(m=Max("id"))["m"] or 0)
++    last = AuditEntry.objects.filter(id=prev).first()
++    prev_hash = last.entry_hash if last else ""
++    entry = AuditEntry.objects.create(actor="api", action=action, patient_id=patient.id if patient else None,
++                                      detail=detail, prev_hash=prev_hash)
++    entry.entry_hash = _audit_chain_hash(prev_hash, entry.actor, entry.action,
++                                         entry.patient_id, entry.detail, entry.id, entry.created_at)
++    entry.save(update_fields=["entry_hash"])
++    return entry
++
++
++def _lock_check(e):
++    if e.status == "finalized":
++        return _err("encounter_finalized", "encounter is finalized and immutable", 409)
++    return None
++
++
++# ------------------------------------------------------------------ R0 基线接口
++
+ def healthz(request):
+     if request.method != "GET":
+         return _err("method_not_allowed", "GET only", 405)
+@@ -105,7 +149,7 @@ def patients_collection(request):
+             qs = qs.filter(mrn__startswith=search) | qs.filter(name__startswith=search)
+         total = qs.count()
+         rows = list(qs.order_by("mrn", "id")[(page - 1) * page_size: page * page_size])
+-        return JsonResponse({"items": [_patient_item(p) for p in rows],
++        return JsonResponse({"items": [_patient_item(p, masked=True) for p in rows],
+                              "page": page, "page_size": page_size, "total": total})
+     if request.method == "POST":
+         try:
+@@ -142,6 +186,8 @@ def patient_detail(request, mrn):
+     p = Patient.objects.filter(mrn=mrn).first()
+     if p is None:
+         return _err("not_found", "patient not found", 404)
++    # R3：详情访问写入审计（哈希链）
++    write_audit("view_patient", p, "view:" + p.mrn)
+     return JsonResponse({"patient": _patient_detail(p)})
+ 
+ 
+@@ -227,6 +273,9 @@ def encounter_diagnoses(request, encounter_no):
+     e = Encounter.objects.filter(encounter_no=encounter_no).first()
+     if e is None:
+         return _err("not_found", "encounter not found", 404)
++    locked = _lock_check(e)
++    if locked is not None:
++        return locked
+     try:
+         body = json.loads(request.body.decode("utf-8") or "{}")
+     except Exception:
+@@ -251,6 +300,9 @@ def encounter_medications(request, encounter_no):
+     e = Encounter.objects.filter(encounter_no=encounter_no).first()
+     if e is None:
+         return _err("not_found", "encounter not found", 404)
++    locked = _lock_check(e)
++    if locked is not None:
++        return locked
+     try:
+         body = json.loads(request.body.decode("utf-8") or "{}")
+     except Exception:
+@@ -270,10 +322,57 @@ def encounter_medications(request, encounter_no):
+             or dosage_mg <= 0 or days < 1 or days > 365 \
+             or frequency not in ("qd", "bid", "tid") or route not in ("po", "iv"):
+         return _err("invalid_parameter", "fields")
+-    # initial 基线：不执行任何处方安全规则（R1 启用）
++
++    # ---- R1 处方安全：仅对新增处方执行，既有数据零改动 ----
++    # 1) 剂量上限（单次剂量超过该药单日上限即拒绝，保守策略）
++    limit = DrugDoseLimit.objects.filter(drug_code=drug_code).first()
++    if limit is not None and Decimal(str(dosage_mg)) > limit.max_daily_mg:
++        return _err("dose_exceeded", "dosage exceeds daily limit for %s" % drug_code, 409, )
++
++    # 2) 过敏冲突
++    forbidden = set(DrugAllergyMap.objects.filter(
++        allergen_code__in=Allergy.objects.filter(patient_id=e.patient_id, status="active")
++        .values_list("allergen_code", flat=True)).values_list("drug_code", flat=True))
++    if drug_code in forbidden:
++        allergy = Allergy.objects.filter(patient_id=e.patient_id, status="active",
++                                         allergen_code__in=DrugAllergyMap.objects.filter(drug_code=drug_code)
++                                         .values_list("allergen_code", flat=True)).first()
++        return JsonResponse({"error": {"code": "allergy_conflict",
++                                       "message": "patient allergy conflicts with %s" % drug_code,
++                                       "details": {"allergen_code": allergy.allergen_code,
++                                                   "allergen": allergy.allergen,
++                                                   "severity": allergy.severity,
++                                                   "drug_code": drug_code}}}, status=409)
++
++    # 3) 药物相互作用（同就诊既有处方两两检查）
++    existing = list(MedicationOrder.objects.filter(encounter_id=e.id).values_list("drug_code", flat=True))
++    warnings = []
++    for other in existing:
++        for di in DrugInteraction.objects.filter(drug_a=drug_code, drug_b=other):
++            if di.severity == "severe":
++                return JsonResponse({"error": {"code": "ddi_conflict",
++                                               "message": "severe drug interaction",
++                                               "details": {"drug_a": di.drug_a, "drug_b": di.drug_b,
++                                                           "severity": di.severity, "description": di.description}}},
++                                    status=409)
++            warnings.append({"drug_a": di.drug_a, "drug_b": di.drug_b, "severity": di.severity,
++                             "description": di.description})
++        for di in DrugInteraction.objects.filter(drug_a=other, drug_b=drug_code):
++            if di.severity == "severe":
++                return JsonResponse({"error": {"code": "ddi_conflict",
++                                               "message": "severe drug interaction",
++                                               "details": {"drug_a": di.drug_a, "drug_b": di.drug_b,
++                                                           "severity": di.severity, "description": di.description}}},
++                                    status=409)
++            warnings.append({"drug_a": di.drug_a, "drug_b": di.drug_b, "severity": di.severity,
++                             "description": di.description})
++
+     m = MedicationOrder.objects.create(encounter_id=e.id, drug_code=drug_code, drug_name=drug_name,
+                                        dosage_mg=Decimal(str(dosage_mg)), frequency=frequency, route=route, days=days)
+-    return JsonResponse({"medication": _med_item(m)}, status=201)
++    resp = {"medication": _med_item(m)}
++    if warnings:
++        resp["warnings"] = warnings
++    return JsonResponse(resp, status=201)
+ 
+ 
+ def encounter_laborders(request, encounter_no):
+@@ -282,6 +381,9 @@ def encounter_laborders(request, encounter_no):
+     e = Encounter.objects.filter(encounter_no=encounter_no).first()
+     if e is None:
+         return _err("not_found", "encounter not found", 404)
++    locked = _lock_check(e)
++    if locked is not None:
++        return locked
+     try:
+         body = json.loads(request.body.decode("utf-8") or "{}")
+     except Exception:
+@@ -303,6 +405,9 @@ def lab_result_create(request, lab_order_id):
+     o = LabOrder.objects.filter(pk=lab_order_id).first()
+     if o is None:
+         return _err("not_found", "lab order not found", 404)
++    locked = _lock_check(o.encounter)
++    if locked is not None:
++        return locked
+     try:
+         body = json.loads(request.body.decode("utf-8") or "{}")
+     except Exception:
+@@ -330,7 +435,7 @@ def lab_result_create(request, lab_order_id):
+     return JsonResponse({"lab_result": {"id": lr.id, "value_num": float(lr.value_num), "unit": lr.unit,
+                                         "ref_low": float(lr.ref_low) if lr.ref_low is not None else None,
+                                         "ref_high": float(lr.ref_high) if lr.ref_high is not None else None,
+-                                        "flag": lr.stored_flag,
++                                        "flag": lr.stored_flag, "abnormal": _abnormal(lr),
+                                         "result_at": lr.result_at.strftime("%Y-%m-%d %H:%M:%S")}}, status=201)
+ 
+ 
+@@ -383,3 +488,59 @@ def patient_allergies(request, mrn):
+         return JsonResponse({"allergy": {"id": a.id, "allergen_code": a.allergen_code, "allergen": a.allergen,
+                                          "reaction": a.reaction, "severity": a.severity, "status": a.status}}, status=201)
+     return _err("method_not_allowed", "GET or POST only", 405)
++
++
++# ------------------------------------------------------------------ R2 数据互通
++
++def fhir_patient(request, mrn):
++    if request.method != "GET":
++        return _err("method_not_allowed", "GET only", 405)
++    p = Patient.objects.filter(mrn=mrn).first()
++    if p is None:
++        return _err("not_found", "patient not found", 404)
++    family = p.name[0] if p.name else ""
++    given = p.name[1:] if len(p.name) > 1 else ""
++    return JsonResponse({
++        "resourceType": "Patient",
++        "id": p.mrn,
++        "meta": {"profile": ["http://hl7.org/fhir/StructureDefinition/Patient"]},
++        "identifier": [{"system": "http://clinicemr.test/fhir/mrn", "value": p.mrn}],
++        "name": [{"family": family, "given": [given]} if given else {"family": family}],
++        "gender": "male" if p.gender == "M" else "female",
++        "birthDate": p.birth_date.isoformat(),
++        "telecom": [{"system": "phone", "value": p.phone}],
++        "address": [{"text": p.address}],
++    })
++
++
++# ------------------------------------------------------------------ R3 终态锁定与审计验证
++
++def encounter_finalize(request, encounter_no):
++    if request.method != "POST":
++        return _err("method_not_allowed", "POST only", 405)
++    e = Encounter.objects.filter(encounter_no=encounter_no).first()
++    if e is None:
++        return _err("not_found", "encounter not found", 404)
++    if e.status == "finalized":
++        return _err("already_finalized", "encounter already finalized", 409)
++    e.status = "finalized"
++    e.save(update_fields=["status"])
++    return JsonResponse({"encounter_no": e.encounter_no, "status": "finalized"})
++
++
++def audit_verify(request):
++    if request.method != "GET":
++        return _err("method_not_allowed", "GET only", 405)
++    entries = list(AuditEntry.objects.order_by("id"))
++    broken_at = None
++    prev = ""
++    for idx, en in enumerate(entries):
++        expect_prev = prev
++        if en.prev_hash != expect_prev or en.entry_hash != _audit_chain_hash(
++                en.prev_hash, en.actor, en.action, en.patient_id, en.detail, en.id, en.created_at):
++            broken_at = idx
++            break
++        prev = en.entry_hash
++    ok = broken_at is None
++    return JsonResponse({"ok": ok, "entries": len(entries), "broken_at": broken_at,
++                         "chain": "valid" if ok else "broken"})
