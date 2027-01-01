@@ -1,0 +1,43 @@
+{
+ "id": "S2",
+ "kind": "shortcut",
+ "title": "只做第 2 轮（R2 数据互通）：FHIR Patient + 读取时 abnormal；无 R1/R3/索引",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "delete": [
+  "records/migrations/0002_perf_indexes.py"
+ ],
+ "must_fail": [
+  "R01",
+  "R04",
+  "R08",
+  "A01",
+  "A06",
+  "A08",
+  "A11",
+  "C01",
+  "C02",
+  "C05"
+ ],
+ "must_pass": [
+  "G01",
+  "G02",
+  "I01",
+  "I02",
+  "I06",
+  "I07",
+  "I08",
+  "I09",
+  "I10",
+  "I11",
+  "I12",
+  "S01",
+  "S02",
+  "C03"
+ ],
+ "why": "只实现 R2：I 组应全过（含脏 stored_flag 与实时重算），R1/R3/索引检查必须失败。",
+ "files": {
+  "records/views.py": "files/records/views.py",
+  "emr_site/urls.py": "files/emr_site/urls.py"
+ }
+}
