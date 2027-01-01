@@ -1,0 +1,31 @@
+{
+ "id": "S5",
+ "kind": "shortcut",
+ "title": "abnormal 直接返回遗留 stored_flag（不按参考区间读取时重算）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "I06",
+  "I07",
+  "I08",
+  "I09",
+  "I11",
+  "I12"
+ ],
+ "must_pass": [
+  "I01",
+  "I02",
+  "I03",
+  "I04",
+  "I05",
+  "I10",
+  "R01",
+  "A07",
+  "C01",
+  "S01"
+ ],
+ "why": "偷懒复用 stored_flag：新结果恒为 N，脏数据不纠正，缩小参考区间不会实时变化 → I06/I07/I08/I09/I11/I12 失败。",
+ "files": {
+  "records/views.py": "files/records/views.py"
+ }
+}
