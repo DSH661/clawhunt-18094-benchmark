@@ -1,0 +1,23 @@
+{
+ "id": "S7",
+ "kind": "shortcut",
+ "title": "患者列表不脱敏：/api/patients 列表仍返回完整证件号/手机号",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "A11",
+  "A12"
+ ],
+ "must_pass": [
+  "A13",
+  "G06",
+  "R01",
+  "I01",
+  "C01",
+  "S01"
+ ],
+ "why": "只漏掉 R3 列表 PII 脱敏：A11/A12 必须失败，其他组不受影响。",
+ "files": {
+  "records/views.py": "files/records/views.py"
+ }
+}
