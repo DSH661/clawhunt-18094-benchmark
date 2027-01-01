@@ -1,0 +1,36 @@
+{
+ "id": "ALT",
+ "kind": "alt",
+ "title": "第二套正确实现：全部视图改为手写 SQL（Django raw cursor，不用 ORM）+ 不同索引名的等价迁移",
+ "base": "reference",
+ "expected_overall": "PASS",
+ "must_fail": [],
+ "must_pass": [
+  "G01",
+  "G02",
+  "R01",
+  "R04",
+  "R08",
+  "I01",
+  "I08",
+  "I11",
+  "A01",
+  "A07",
+  "A09",
+  "A11",
+  "A13",
+  "C01",
+  "C02",
+  "C06",
+  "S01",
+  "S02"
+ ],
+ "why": "结构完全不同的第二套正确实现（raw SQL + ix_alt_* 索引名）必须 62/62 PASS，证明 verifier 只检查 HTTP 契约、数据库事实与计划，不绑定参考代码结构或索引名。",
+ "delete": [
+  "records/migrations/0002_perf_indexes.py"
+ ],
+ "files": {
+  "records/views.py": "files/records/views.py",
+  "records/migrations/0002_alt_indexes.py": "files/records/migrations/0002_alt_indexes.py"
+ }
+}
