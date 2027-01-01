@@ -1,0 +1,29 @@
+version = "1.0"
+
+[metadata]
+name = "clinicemr-multiround-evolution-18094"
+display_name = "ClinicEMR 多轮需求演进的持续维护"
+task_id = "18094"
+source_order = "#09081"
+author_name = "ClinicEMR benchmark authors (W4)"
+difficulty = "hard"
+category = "multi-round-evolution"
+domain = "healthcare-emr"
+task_type = "harbor-ultra-long-horizon"
+tags = ["django", "postgresql", "emr", "evolving-requirements", "prescription-safety", "fhir", "audit-log", "ultra-long-horizon"]
+description = "Continuously evolve a live Django 5.2 + PostgreSQL 16 ClinicEMR subsystem through three requirement rounds without breaking 20 frozen legacy contract tests or touching existing data: R1 prescription safety (allergy map / severe+moderate drug interactions / daily dose limit), R2 interoperability (FHIR R4 Patient resource + read-time recomputed abnormal lab flag keeping legacy stored flag), R3 compliance & audit (finalized-encounter immutability, append-only SHA-256 hash-chain audit log, list PII masking, additive core-query indexes). 62-check independent verifier + 9 discrimination variants + 12 mutants."
+
+[verifier]
+entrypoint = "tests/test.sh"
+checks = 62
+timeout_seconds = 1200
+
+[environment]
+dockerfile = "environment/Dockerfile"
+image = "clinicemr-benchmark-18094:latest"
+cpus = 4
+memory_mb = 4096
+storage_mb = 4096
+
+[agent]
+timeout_seconds = 28800

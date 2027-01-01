@@ -1,0 +1,378 @@
+{
+ "package": "clawhunt-18094-b4-clinicemr-multiround-evolution",
+ "parts": {
+  "provenance": {
+   "checks": [
+    {
+     "detail": "",
+     "item": "README.md present (>=400 chars)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "SOURCES.md present (>=400 chars)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "THIRD-PARTY.md present (>=400 chars)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "UNIQUENESS.md present (>=400 chars)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "LICENSE: MIT + explicit bilingual AI training / evaluation / rewrite permission",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "SOURCES.md: original + synthetic data + no real data / credentials / PII",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tools/check_package.py present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tools/make_manifest.py present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tools/mutate_tests.py present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tools/run_trial.py present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tools/run_anti_cheat.py present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "task.toml present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "instruction.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "environment/Dockerfile present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "solution/solve.sh present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tests/test.sh present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "milestones/milestones.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "milestones/milestones.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "milestones/run_all.py present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "trial/TRIAL.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "trial/trial.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "audit/ANTI_CHEAT.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "audit/anti_cheat_checks.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "records/timeline.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "records/tokens.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "records/timestamps.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "records/tokens.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "records/trajectory_template.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "5 milestone checkpoint scripts present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "logs/check_package.log present with check_package raw output (contains 'parts present')",
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  "solution": {
+   "checks": [
+    {
+     "detail": "missing: ",
+     "item": "reference workspace files present (baseline + 0002_perf_indexes)",
+     "ok": true
+    },
+    {
+     "detail": "missing=[]",
+     "item": "reference views implement R1: allergy map / dose limit / severe DDI / moderate warnings",
+     "ok": true
+    },
+    {
+     "detail": "missing=[]",
+     "item": "reference views implement R2: FHIR R4 Patient + read-time abnormal",
+     "ok": true
+    },
+    {
+     "detail": "missing=[]",
+     "item": "reference views implement R3: finalize lock / hash-chain audit / verify / list PII masking",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "migration 0002 is additive: 7 AddIndex (patients name varchar_pattern_ops + 6 FK/audit columns), no RunSQL/DML",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "goldens byte-identical between initial and reference (legacy tests, gen_data, seed, models, 0001)",
+     "ok": true
+    },
+    {
+     "detail": "bytes=16686",
+     "item": "solution/reference-solution.patch present and covers views.py + urls.py + 0002_perf_indexes.py",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "solution/DESIGN.md with root-cause / R1 / R2 / R3 / verifier notes",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "solution/BENCHMARKS.md with measured 62/62 & 21/62 & P95 & variant/mutation numbers",
+     "ok": true
+    },
+    {
+     "detail": "missing=[]",
+     "item": "reference urls expose all R0/R1/R2/R3 routes (incl. finalize, fhir, admin/audit/verify)",
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  "task": {
+   "checks": [
+    {
+     "detail": "len=12814 missing=[]",
+     "item": "task/TASK.md: 3 rounds + allowed/forbidden + SLO + API contract + 62 checks",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "task/docs BASELINE.md + repro.md present with real numbers (20,000 / 30,000 / 9,797 / 50 / 21/62)",
+     "ok": true
+    },
+    {
+     "detail": "missing: ",
+     "item": "initial workspace files present (Django project + scripts + legacy tests)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "initial really lacks the solution migration & still has 20 legacy tests",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "initial views are the naive R0 baseline (no R1/R2/R3 code)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "initial urls only expose R0 routes (no finalize / fhir / admin audit verify)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "deterministic seed=20270101 + full-scale defaults + UTC session in seed.py",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "legacy test file references verifier/goldens/legacy_test_contracts.py (frozen contract)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "task docs contain no absolute Windows user paths",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "TASK.md documents initial 21/62 FAIL and reference 62/62 PASS",
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  "verification": {
+   "checks": [
+    {
+     "detail": "items=34 cats=['功能', '定量', '视觉']",
+     "item": "rubric.json: >=25 yes/no items covering 视觉/功能/定量 with method+evidence",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "rubric.md present and mirrors rubric.json (>1500 chars, mentions 视觉/功能/定量/是/否)",
+     "ok": true
+    },
+    {
+     "detail": "missing: ",
+     "item": "verifier core files + goldens + 4 reports present",
+     "ok": true
+    },
+    {
+     "detail": "ids=['ALT', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'] bad=[]",
+     "item": "9 discrimination variants present (ALT + S1-S8) with variant.json + overlay files",
+     "ok": true
+    },
+    {
+     "detail": "total=62 passed=62 failed=0",
+     "item": "verifier/report.json: reference 62/62 PASS with exact id set",
+     "ok": true
+    },
+    {
+     "detail": "total=62 passed=21 failed=41 match=True",
+     "item": "verifier/starter-report.json: initial 21/62 FAIL with exact 41 designed failures",
+     "ok": true
+    },
+    {
+     "detail": "ids=['ALT', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'] alt_ok=True shorts_ok=True all_ok=True",
+     "item": "verifier/discrimination-report.json: ALT 62/62 PASS, S1-S8 each FAIL & hit must_fail",
+     "ok": true
+    },
+    {
+     "detail": "total=12 killed=12 alive=0",
+     "item": "verifier/mutation-report.json: 12 logic mutants, all killed (alive=0)",
+     "ok": true
+    },
+    {
+     "detail": "missing: ",
+     "item": "logs/: required raw logs present & non-empty",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "logs/verifier-reference.log shows 62/62 and logs/verifier-starter.log shows 21/62",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "logs/discrimination.log contains ALL OK; logs/mutation.log shows killed=12 alive=0; logs/clean-repro.log ends with clean-repro: OK",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "logs/trial.log shows 3-tier trial and logs/milestones.log shows MILESTONES 5/5 OK",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "logs/legacy-tests.log shows Ran 20 tests OK; logs/bench.log has p95 ms numbers",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "verifier harness is black-box: run_verifier.py never imports target modules (records./emr_site)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "oracle.py carries golden digests + independent recomputation helpers",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "verifier/goldens/schema_baseline.json holds the 80 baseline columns",
+     "ok": true
+    },
+    {
+     "detail": "passed=16/16",
+     "item": "audit/anti_cheat_checks.json: all checks pass (>=16)",
+     "ok": true
+    },
+    {
+     "detail": "missing=[] model_score=62/62",
+     "item": "trial/model-trial: real independent model trial evidence present (prompt, transcript+manifest, session-meta, official verifier report, safety scan)",
+     "ok": true
+    }
+   ],
+   "ok": true
+  }
+ },
+ "policy": "b4-clinicemr-evolution-18094-v1",
+ "summary": {
+  "checks_passed": 68,
+  "checks_total": 68,
+  "manifest": {
+   "extra": 0,
+   "files": 178,
+   "mismatched": 0,
+   "missing": 0
+  },
+  "parts_present": 4,
+  "parts_total": 4
+ }
+}

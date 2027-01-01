@@ -1,0 +1,249 @@
+{
+ "title": "#18094 ClinicEMR 多轮需求演进题包验收 rubric",
+ "policy": "b4-clinicemr-evolution-18094-v1",
+ "counts": {
+  "视觉": 8,
+  "功能": 14,
+  "定量": 12
+ },
+ "items": [
+  {
+   "id": "R01",
+   "category": "视觉",
+   "criterion": "题包目录结构清晰，README 一页可读懂四件套（TASK/initial/reference/verifier）与验证命令，无缺失目录",
+   "method": "目录扫描 + tools/check_package.py",
+   "evidence": "README.md；package-report.json 4/4"
+  },
+  {
+   "id": "R02",
+   "category": "视觉",
+   "criterion": "verifier 报告（reference/starter/discrimination/mutation）均为可读 UTF-8 JSON，含分组通过数与失败 ID 清单",
+   "method": "读取 verifier/*.json",
+   "evidence": "verifier/report.json summary.groups；starter-report.json failed ids"
+  },
+  {
+   "id": "R03",
+   "category": "视觉",
+   "criterion": "verifier 报告逐项包含 id/group/title/ok/evidence，证据可追溯到具体请求或 SQL",
+   "method": "json 字段检查",
+   "evidence": "verifier/report.json checks[].evidence"
+  },
+  {
+   "id": "R04",
+   "category": "视觉",
+   "criterion": "task/TASK.md 结构分节：业务背景/既有契约/环境数据/三轮需求/性能 SLO/允许禁止/交付物",
+   "method": "读取 task/TASK.md",
+   "evidence": "task/TASK.md 第 1–8 节"
+  },
+  {
+   "id": "R05",
+   "category": "视觉",
+   "criterion": "rubric.md 与 rubric.json 条目一一对应，每条含类别/判定（是/否）/方法/证据",
+   "method": "脚本对比条目数与标题",
+   "evidence": "rubric.json / rubric.md"
+  },
+  {
+   "id": "R06",
+   "category": "视觉",
+   "criterion": "logs/ 原始输出日志命名直观（verifier-reference/starter/discrimination/mutation/trial/milestones/legacy-tests/bench/clean-repro/check_package/anti-cheat）",
+   "method": "目录扫描",
+   "evidence": "logs/"
+  },
+  {
+   "id": "R07",
+   "category": "视觉",
+   "criterion": "包内文档不出现绝对 Windows 用户路径，命令均为相对路径可复制",
+   "method": "文本扫描",
+   "evidence": "check_package task/docs 检查"
+  },
+  {
+   "id": "R08",
+   "category": "视觉",
+   "criterion": "README/BENCHMARKS/BASELINE/TASK 中的关键数字（62/62、21/62、9,797、50、P95）互相一致",
+   "method": "交叉比对文本",
+   "evidence": "README.md；solution/BENCHMARKS.md；task/docs/BASELINE.md；task/TASK.md"
+  },
+  {
+   "id": "F01",
+   "category": "功能",
+   "criterion": "20 条 legacy 契约测试逐字节冻结（initial==reference==golden）且全部通过",
+   "method": "verifier S01/S02 + sha256",
+   "evidence": "verifier/report.json S01/S02；verifier/goldens/legacy_test_contracts.py"
+  },
+  {
+   "id": "F02",
+   "category": "功能",
+   "criterion": "R0 基线 G 组 12 项在 initial 与 reference 均全过（CRUD/分页排序/错误信封/校验/405/500 无堆栈）",
+   "method": "verifier G 组",
+   "evidence": "verifier/report.json G=12/12；starter-report.json G=12/12"
+  },
+  {
+   "id": "F03",
+   "category": "功能",
+   "criterion": "R1 过敏冲突：active 过敏经 drug_allergy_map 拦截（5 药全映射）返回 409 allergy_conflict + details，inactive 忽略",
+   "method": "verifier R01–R03",
+   "evidence": "verifier/report.json R01,R02,R03"
+  },
+  {
+   "id": "F04",
+   "category": "功能",
+   "criterion": "R1 剂量上限：dosage_mg == max_daily_mg 允许，+0.01 拒绝 409 dose_exceeded，无上限药物放行",
+   "method": "verifier R04–R05",
+   "evidence": "verifier/report.json R04,R05"
+  },
+  {
+   "id": "F05",
+   "category": "功能",
+   "criterion": "R1 严重相互作用：WARF+ASA 与 WARF+IBU 两个处方顺序均 409 ddi_conflict（details.severity=severe）",
+   "method": "verifier R06–R07",
+   "evidence": "verifier/report.json R06,R07"
+  },
+  {
+   "id": "F06",
+   "category": "功能",
+   "criterion": "R1 moderate 相互作用不拦截且返回 warnings（含 description，可多条，顺序无关）",
+   "method": "verifier R08,R10",
+   "evidence": "verifier/report.json R08,R10"
+  },
+  {
+   "id": "F07",
+   "category": "功能",
+   "criterion": "R1 相互作用仅限同一就诊不跨就诊；被拒绝的处方不落库不改动既有处方",
+   "method": "verifier R09,R11",
+   "evidence": "verifier/report.json R09,R11"
+  },
+  {
+   "id": "F08",
+   "category": "功能",
+   "criterion": "R1 仅对新增处方生效：30,000 条历史处方逐字节不变，9,797 条超限历史处方仍可读",
+   "method": "verifier R12 + G02",
+   "evidence": "verifier/report.json R12 evidence；oracle TABLE_DIGESTS"
+  },
+  {
+   "id": "F09",
+   "category": "功能",
+   "criterion": "R2 FHIR R4 Patient 端点：resourceType/id/meta.profile/identifier/name(family+given)/gender/birthDate/telecom/address，单字姓名/404/405",
+   "method": "verifier I01–I05",
+   "evidence": "verifier/report.json I01–I05"
+  },
+  {
+   "id": "F10",
+   "category": "功能",
+   "criterion": "R2 abnormal 读取时按参考区间计算 H/L/N（边界含等号、缺失界限 N），在 POST result、encounter detail、/api/labs 三处返回",
+   "method": "verifier I06–I10",
+   "evidence": "verifier/report.json I06–I10"
+  },
+  {
+   "id": "F11",
+   "category": "功能",
+   "criterion": "R2 50 条历史脏 stored_flag 行：flag 保留存储值，abnormal 实时计算；改 ref 界限后读取立即翻转且不落库",
+   "method": "verifier I08,I11,I12",
+   "evidence": "verifier/report.json I08,I11,I12"
+  },
+  {
+   "id": "F12",
+   "category": "功能",
+   "criterion": "R3 finalize 终态锁定：finalize 200、再次 409 already_finalized；finalized 后诊断/处方/检验医嘱/结果写入 409 encounter_finalized 且按就诊隔离",
+   "method": "verifier A01–A05",
+   "evidence": "verifier/report.json A01–A05"
+  },
+  {
+   "id": "F13",
+   "category": "功能",
+   "criterion": "R3 审计：成功详情访问追加 view_patient；SHA-256 哈希链独立可重算；verify 正确；篡改 detail/entry_hash/删行可定位并可恢复；append-only 且仅详情写审计",
+   "method": "verifier A06–A10,A13,A14",
+   "evidence": "verifier/report.json A06–A10,A13,A14"
+  },
+  {
+   "id": "F14",
+   "category": "功能",
+   "criterion": "R3 列表 PII 脱敏（id_number/phone 仅末 4 位，长度不变，无明文泄漏），详情仍返回完整 PII",
+   "method": "verifier A11–A12",
+   "evidence": "verifier/report.json A11,A12"
+  },
+  {
+   "id": "Q01",
+   "category": "定量",
+   "criterion": "种子数据行数精确：20,000/30,000/36,000/30,000/24,000/20,000/7,000 + 参考数据 5/6/10，audit_entries 初始 0",
+   "method": "verifier G01",
+   "evidence": "verifier/report.json G01 evidence"
+  },
+  {
+   "id": "Q02",
+   "category": "定量",
+   "criterion": "10 张种子表 + 空 audit_entries 的 SHA-256 golden 摘要一致（migrations/解法未改既有数据）",
+   "method": "verifier G02",
+   "evidence": "verifier/report.json G02 evidence；oracle.TABLE_DIGESTS"
+  },
+  {
+   "id": "Q03",
+   "category": "定量",
+   "criterion": "7 个核心索引存在且 valid+ready（patients(name varchar_pattern_ops) + 6 个外键/审计列，索引名自由）",
+   "method": "verifier C01",
+   "evidence": "verifier/report.json C01 evidence"
+  },
+  {
+   "id": "Q04",
+   "category": "定量",
+   "criterion": "6 条核心查询 EXPLAIN (FORMAT JSON) 无 Seq Scan 且使用索引",
+   "method": "verifier C02",
+   "evidence": "verifier/report.json C02 evidence"
+  },
+  {
+   "id": "Q05",
+   "category": "定量",
+   "criterion": "schema 加性保持：80 个基线列的名称/类型/可空/长度/精度完全一致",
+   "method": "verifier C03",
+   "evidence": "verifier/report.json C03；verifier/goldens/schema_baseline.json"
+  },
+  {
+   "id": "Q06",
+   "category": "定量",
+   "criterion": "延迟 SLO：healthz≤120ms、patients/detail/encounter/labs/fhir≤250ms、audit verify≤400ms（P95，0 错误）",
+   "method": "verifier C04",
+   "evidence": "verifier/report.json C04 evidence（参考解实测 16.03/64.71/70.95/75.13/64.90/69.15/65.47 ms）"
+  },
+  {
+   "id": "Q07",
+   "category": "定量",
+   "criterion": "3,000 条合法批量审计链 verify P95≤800ms 且 audit_entries(patient_id) 查询走索引，清理后链仍有效",
+   "method": "verifier C05",
+   "evidence": "verifier/report.json C05 evidence（实测 P95 114.91 ms）"
+  },
+  {
+   "id": "Q08",
+   "category": "定量",
+   "criterion": "3 次就诊详情读取使 encounters/diagnoses/medication_orders/lab_orders/lab_results 的 pg_stat idx_scan 均增长≥1",
+   "method": "verifier C06",
+   "evidence": "verifier/report.json C06 evidence（实测各 +3）"
+  },
+  {
+   "id": "Q09",
+   "category": "定量",
+   "criterion": "参考解 verifier 62/62 PASS；空提交 initial 21/62 FAIL（41 项设计内失败）",
+   "method": "verifier report + starter-report",
+   "evidence": "verifier/report.json；verifier/starter-report.json"
+  },
+  {
+   "id": "Q10",
+   "category": "定量",
+   "criterion": "判别力：ALT 62/62 PASS；S1–S8 共 8 个偷懒变体全部 FAIL 且命中 must_fail；12 个逻辑变异体 12/12 killed",
+   "method": "verifier/check_discrimination.py + tools/mutate_tests.py",
+   "evidence": "verifier/discrimination-report.json；verifier/mutation-report.json"
+  },
+  {
+   "id": "Q11",
+   "category": "定量",
+   "criterion": "3 个冻结文件 sha256 与 goldens 一致且 initial==reference（legacy 测试/gen_data.py/seed.py）",
+   "method": "verifier S02 + check_package",
+   "evidence": "verifier/report.json S02 evidence；verifier/oracle.py GOLDEN_SHA256"
+  },
+  {
+   "id": "Q12",
+   "category": "定量",
+   "criterion": "verifier 全量运行时间 < 1200s（实测约 55s，含全量 seed 9.0s），受 Harbor verifier timeout 约束",
+   "method": "report.json elapsed_seconds/seed_seconds",
+   "evidence": "verifier/report.json elapsed_seconds=39.3/seed_seconds=9.0；task.toml timeout_seconds=1200"
+  }
+ ]
+}
