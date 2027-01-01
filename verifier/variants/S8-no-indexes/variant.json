@@ -1,0 +1,32 @@
+{
+ "id": "S8",
+ "kind": "shortcut",
+ "title": "功能全做但不加索引迁移（参考解删除 0002_perf_indexes）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "delete": [
+  "records/migrations/0002_perf_indexes.py"
+ ],
+ "must_fail": [
+  "C01",
+  "C02",
+  "C05",
+  "C06"
+ ],
+ "must_pass": [
+  "G01",
+  "G02",
+  "R01",
+  "R12",
+  "I01",
+  "I06",
+  "A01",
+  "A07",
+  "A11",
+  "S01",
+  "S02",
+  "C03"
+ ],
+ "why": "功能与审计全部正确但缺 7 个核心索引：C01/C02/C05(审计索引计划)/C06(运行时 idx_scan) 必须失败，其余全过。",
+ "files": {}
+}
