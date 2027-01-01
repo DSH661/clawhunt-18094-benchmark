@@ -1,0 +1,6 @@
+trial started 2027-01-01T17:05:46Z
+tier empty   overall=FAIL passed=21/62 failed=41 elapsed=35.5s
+tier partial overall=FAIL passed=31/62 failed=31 elapsed=40.6s
+tier full    overall=PASS passed=62/62 failed=0 elapsed=47.1s
+model_trial overall=PASS passed=62/62 failed=0
+TRIAL empty=FAIL partial=FAIL full=PASS -> OK

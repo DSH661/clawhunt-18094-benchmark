@@ -1,0 +1,11 @@
+$ python -X utf8 verifier/run_verifier.py --target trial/model-trial/workspace-final --out trial/model-trial/verifier-report.json
+[01:05:05] setup: create db emr_v18094_48368_3930 + copy + migrate + seed ...
+[01:05:16] setup done (seed 9.2s); running 62 checks ...
+[01:05:19] group G done in 3.3s (12 checks so far)
+[01:05:25] group R done in 5.8s (24 checks so far)
+[01:05:30] group I done in 5.2s (36 checks so far)
+[01:05:34] group A done in 3.6s (50 checks so far)
+[01:05:44] group C done in 9.8s (56 checks so far)
+[01:05:45] group S done in 1.8s (62 checks so far)
+groups: G=12/12 R=12/12 I=12/12 A=14/14 C=6/6 S=6/6
+TOTAL 62/62 passed, 0 failed (62 checks) in 40.1s -> verifier-report.json

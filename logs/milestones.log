@@ -1,0 +1,16 @@
+{"id": "M1", "name": "baseline reproduction & frozen contract", "ok": true, "details": {"docs": true, "frozen_legacy_20": true, "initial_baseline": true, "manage_check_rc": 0}}
+[M1] PASS
+  -> checkpoint_m1.py rc=0 (0.4s)
+{"id": "M2", "name": "R1 prescription safety", "ok": true, "details": {"ref_R1_markers": true, "report_R_group": {"passed": 12, "failed": 0, "total": 12}, "starter_R01_R04_R08_failed": true, "S1_only_r1_ok": true}}
+[M2] PASS
+  -> checkpoint_m2.py rc=0 (0.1s)
+{"id": "M3", "name": "R2 interoperability", "ok": true, "details": {"ref_R2_markers": true, "report_I_group": {"passed": 12, "failed": 0, "total": 12}, "starter_I_group": {"passed": 0, "failed": 12, "total": 12}, "S2_only_r2_ok": true, "schema_cols": 80}}
+[M3] PASS
+  -> checkpoint_m3.py rc=0 (0.1s)
+{"id": "M4", "name": "R3 compliance/audit + indexes", "ok": true, "details": {"ref_R3_markers": true, "migration_7_addindex": true, "report_A_C": {"A": {"passed": 14, "failed": 0, "total": 14}, "C": {"passed": 6, "failed": 0, "total": 6}}, "starter_A_C": {"A": {"passed": 0, "failed": 14, "total": 14}, "C": {"passed": 1, "failed": 5, "total": 6}}, "S3_only_r3_ok": true, "S8_no_indexes_ok": true}}
+[M4] PASS
+  -> checkpoint_m4.py rc=0 (0.1s)
+{"id": "M5", "name": "regression, discrimination, mutation & delivery", "ok": true, "details": {"reference_62_62": true, "starter_21_62": true, "discrimination_ok": true, "mutation_12_12": true, "patch_ok": true, "manifest_ok": true, "logs_ok": true}}
+[M5] PASS
+  -> checkpoint_m5.py rc=0 (0.1s)
+MILESTONES 5/5 OK

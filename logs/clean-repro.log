@@ -1,0 +1,13 @@
+clean-repro: fresh copy -> C:\Users\17893\AppData\Local\Temp\emr18094_clean_mtirnuh6\pkg
+[01:04:26] setup: create db emr_v18094_32440_7504 + copy + migrate + seed ...
+[01:04:36] setup done (seed 9.2s); running 62 checks ...
+[01:04:40] group G done in 3.4s (12 checks so far)
+[01:04:46] group R done in 5.9s (24 checks so far)
+[01:04:51] group I done in 5.1s (36 checks so far)
+[01:04:54] group A done in 3.8s (50 checks so far)
+[01:05:03] group C done in 8.6s (56 checks so far)
+[01:05:05] group S done in 1.9s (62 checks so far)
+groups: G=12/12 R=12/12 I=12/12 A=14/14 C=6/6 S=6/6
+TOTAL 62/62 passed, 0 failed (62 checks) in 39.3s -> report.json
+clean-repro: summary total=62 passed=62 failed=0 overall=PASS elapsed=39.3s seed=9.2s goldens_identical=True
+clean-repro: OK

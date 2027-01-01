@@ -1,0 +1,10 @@
+$ python -X utf8 manage.py test tests.legacy -v 1   (cwd=task/initial, EMR_DB_NAME=emr_18094_ref0)
+Creating test database for alias 'default'...
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.080s
+
+OK
+Destroying test database for alias 'default'...
+Found 20 test(s).
+System check identified no issues (0 silenced).

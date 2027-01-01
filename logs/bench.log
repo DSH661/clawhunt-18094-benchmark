@@ -1,0 +1,11 @@
+bench: reference solution on native PostgreSQL 16.10 (db=emr_18094_ref0), runserver --noreload
+method: per endpoint 5 warmup + 30 samples, P50/P95/max in ms, errors counted
+timestamp_utc=2027-01-01T17:04:12Z
+GET /api/healthz                                   p50=12.12 ms  p95=23.08 ms  max=25.31 ms  errors=0
+GET /api/patients?page=1&page_size=20              p50=59.97 ms  p95=72.70 ms  max=174.65 ms  errors=0
+GET /api/patients/<mrn> (detail + audit write)     p50=61.25 ms  p95=75.32 ms  max=81.86 ms  errors=0
+GET /api/encounters/<no> (detail)                  p50=60.85 ms  p95=74.99 ms  max=76.61 ms  errors=0
+GET /api/labs?page=1&page_size=20                  p50=60.84 ms  p95=85.35 ms  max=173.64 ms  errors=0
+GET /api/fhir/Patient/<mrn>                        p50=56.57 ms  p95=69.47 ms  max=71.17 ms  errors=0
+GET /api/admin/audit/verify                        p50=61.38 ms  p95=72.70 ms  max=72.96 ms  errors=0
+bench: DONE

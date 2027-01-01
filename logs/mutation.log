@@ -1,0 +1,13 @@
+[KILLED] M01 R1 过敏冲突检查被禁用 -> failed=['A05', 'R01', 'R02', 'R03', 'R11'] (38.1s)
+[KILLED] M02 R1 剂量上限检查被禁用 -> failed=['R04', 'R05', 'R11'] (37.9s)
+[KILLED] M03 R1 剂量边界 > 改成 >= -> failed=['R04', 'R05'] (37.5s)
+[KILLED] M04 R1 严重相互作用只检查一个方向（反向漏检） -> failed=['R06', 'R07'] (38.2s)
+[KILLED] M05 R1 moderate 警告不再返回 -> failed=['R08', 'R10'] (39.5s)
+[KILLED] M06 R1 相互作用跨就诊生效（未限定同一 encounter） -> failed=['R06', 'R07', 'R09'] (38.4s)
+[KILLED] M07 R2 FHIR gender 恒为 male -> failed=['I02', 'I03'] (39.5s)
+[KILLED] M08 R2 FHIR 姓名不拆分（family=全名, given 空） -> failed=['I01', 'I02'] (40.4s)
+[KILLED] M09 R2 abnormal 直接返回遗留 stored_flag -> failed=['I06', 'I07', 'I08', 'I09', 'I11', 'I12'] (38.7s)
+[KILLED] M10 R3 处方写入路径去掉终态锁定 -> failed=['A03'] (39.4s)
+[KILLED] M11 R3 审计 entry_hash 写死为 0（不计算哈希链） -> failed=['A07', 'A08', 'A09', 'A10', 'A13', 'A14', 'C05'] (38.5s)
+[KILLED] M12 R3 患者列表不脱敏 -> failed=['A11', 'A12'] (38.7s)
+mutation: total=12 killed=12 alive=0

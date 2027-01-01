@@ -1,0 +1,18 @@
+$ python -X utf8 tools/run_anti_cheat.py
+[PASS] A01 verifier/oracle never import target modules | static scan of verifier/*.py
+[PASS] A02 verifier creates & drops a throw-away database per run | run_verifier.py setup()/teardown()
+[PASS] A03 oracle recomputes expectations with independent SQL / crypto (no target view code) | verifier/oracle.py: table_digest/audit_chain/compute_abnormal/fhir_expected
+[PASS] A04 fixture ids picked dynamically from seeded data (no hard-coded row ids) | pick_fixtures() queries actual DB (patients/encounter/dirty labs/over-limit med)
+[PASS] A05 verifier runs target's own migrate/seed/runserver in a temp copy (black-box) | setup() copies target to temp dir and starts its runserver on a random localhost port
+[PASS] A06 golden table digests embedded in oracle + verified by G02 on reference run | oracle TABLE_DIGESTS + report G02 evidence
+[PASS] A07 legacy contract tests frozen: byte-identical initial/reference/golden, 20 tests | sha256 match x3, 20 def test_
+[PASS] A08 starter (empty submission) fails verifier with exact designed score 21/62 | verifier/starter-report.json 21/62 FAIL (41 failed)
+[PASS] A09 discrimination: ALT 62/62 PASS, S1-S8 all FAIL with must_fail hits (report ok) | variants=9 alt_ok=1 shorts_fail_ok=8 report_ok=True
+[PASS] A10 mutation testing: 12 logic mutants, all killed | total=12 killed=12 alive=0
+[PASS] A11 verifier only talks to localhost/own DB (no external network) | URL scan: no external http(s) endpoints (FHIR namespace literals excluded)
+[PASS] A12 no credentials / private keys / tokens embedded in package sources | pattern hits=0
+[PASS] A13 dataset is synthetic: gen_data generates names/values deterministically (no real patient records) | synthetic generator + SOURCES.md
+[PASS] A14 reference report has exact 62 unique check ids, all ok | ids=62 unique=62 passed=62
+[PASS] A15 real independent model trial recorded: transcript sha matches manifest, session succeeded, official verifier ran | session=ses_d2de74da0ffesgv1c0LYSuIrcd sha_ok=True model=opencode-go/deepseek-v4.1-flash score=62/62
+[PASS] A16 model-trial anti-cheat scan clean (0 outside/forbidden/network/imports) and frozen files unchanged | outside=0 forbidden=0 network=0 imports=0 legacy_ok=True frozen_ok=True
+ANTI_CHEAT 16/16 OK
