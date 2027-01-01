@@ -1,0 +1,104 @@
+{
+ "task_id": "18094",
+ "total": 16,
+ "passed": 16,
+ "all_pass": true,
+ "checks": [
+  {
+   "id": "A01",
+   "check": "verifier/oracle never import target modules",
+   "pass": true,
+   "evidence": "static scan of verifier/*.py"
+  },
+  {
+   "id": "A02",
+   "check": "verifier creates & drops a throw-away database per run",
+   "pass": true,
+   "evidence": "run_verifier.py setup()/teardown()"
+  },
+  {
+   "id": "A03",
+   "check": "oracle recomputes expectations with independent SQL / crypto (no target view code)",
+   "pass": true,
+   "evidence": "verifier/oracle.py: table_digest/audit_chain/compute_abnormal/fhir_expected"
+  },
+  {
+   "id": "A04",
+   "check": "fixture ids picked dynamically from seeded data (no hard-coded row ids)",
+   "pass": true,
+   "evidence": "pick_fixtures() queries actual DB (patients/encounter/dirty labs/over-limit med)"
+  },
+  {
+   "id": "A05",
+   "check": "verifier runs target's own migrate/seed/runserver in a temp copy (black-box)",
+   "pass": true,
+   "evidence": "setup() copies target to temp dir and starts its runserver on a random localhost port"
+  },
+  {
+   "id": "A06",
+   "check": "golden table digests embedded in oracle + verified by G02 on reference run",
+   "pass": true,
+   "evidence": "oracle TABLE_DIGESTS + report G02 evidence"
+  },
+  {
+   "id": "A07",
+   "check": "legacy contract tests frozen: byte-identical initial/reference/golden, 20 tests",
+   "pass": true,
+   "evidence": "sha256 match x3, 20 def test_"
+  },
+  {
+   "id": "A08",
+   "check": "starter (empty submission) fails verifier with exact designed score 21/62",
+   "pass": true,
+   "evidence": "verifier/starter-report.json 21/62 FAIL (41 failed)"
+  },
+  {
+   "id": "A09",
+   "check": "discrimination: ALT 62/62 PASS, S1-S8 all FAIL with must_fail hits (report ok)",
+   "pass": true,
+   "evidence": "variants=9 alt_ok=1 shorts_fail_ok=8 report_ok=True"
+  },
+  {
+   "id": "A10",
+   "check": "mutation testing: 12 logic mutants, all killed",
+   "pass": true,
+   "evidence": "total=12 killed=12 alive=0"
+  },
+  {
+   "id": "A11",
+   "check": "verifier only talks to localhost/own DB (no external network)",
+   "pass": true,
+   "evidence": "URL scan: no external http(s) endpoints (FHIR namespace literals excluded)"
+  },
+  {
+   "id": "A12",
+   "check": "no credentials / private keys / tokens embedded in package sources",
+   "pass": true,
+   "evidence": "pattern hits=0"
+  },
+  {
+   "id": "A13",
+   "check": "dataset is synthetic: gen_data generates names/values deterministically (no real patient records)",
+   "pass": true,
+   "evidence": "synthetic generator + SOURCES.md"
+  },
+  {
+   "id": "A14",
+   "check": "reference report has exact 62 unique check ids, all ok",
+   "pass": true,
+   "evidence": "ids=62 unique=62 passed=62"
+  },
+  {
+   "id": "A15",
+   "check": "real independent model trial recorded: transcript sha matches manifest, session succeeded, official verifier ran",
+   "pass": true,
+   "evidence": "session=ses_d2de74da0ffesgv1c0LYSuIrcd sha_ok=True model=opencode-go/deepseek-v4.1-flash score=62/62"
+  },
+  {
+   "id": "A16",
+   "check": "model-trial anti-cheat scan clean (0 outside/forbidden/network/imports) and frozen files unchanged",
+   "pass": true,
+   "evidence": "outside=0 forbidden=0 network=0 imports=0 legacy_ok=True frozen_ok=True"
+  }
+ ]
+}
