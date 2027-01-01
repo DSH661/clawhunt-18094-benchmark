@@ -1,0 +1,178 @@
+{
+ "total": 12,
+ "killed": 12,
+ "alive": 0,
+ "ok": true,
+ "note": "12 logic/contract mutants applied to solution/reference; independent verifier (full seed) on temp copies",
+ "mutants": [
+  {
+   "id": "M01",
+   "file": "records/views.py",
+   "description": "R1 过敏冲突检查被禁用",
+   "expected_fail": "R01",
+   "killed": true,
+   "failed_ids": [
+    "A05",
+    "R01",
+    "R02",
+    "R03",
+    "R11"
+   ],
+   "failed_count": 5,
+   "secs": 38.1
+  },
+  {
+   "id": "M02",
+   "file": "records/views.py",
+   "description": "R1 剂量上限检查被禁用",
+   "expected_fail": "R04",
+   "killed": true,
+   "failed_ids": [
+    "R04",
+    "R05",
+    "R11"
+   ],
+   "failed_count": 3,
+   "secs": 37.9
+  },
+  {
+   "id": "M03",
+   "file": "records/views.py",
+   "description": "R1 剂量边界 > 改成 >=",
+   "expected_fail": "R04",
+   "killed": true,
+   "failed_ids": [
+    "R04",
+    "R05"
+   ],
+   "failed_count": 2,
+   "secs": 37.5
+  },
+  {
+   "id": "M04",
+   "file": "records/views.py",
+   "description": "R1 严重相互作用只检查一个方向（反向漏检）",
+   "expected_fail": "R06",
+   "killed": true,
+   "failed_ids": [
+    "R06",
+    "R07"
+   ],
+   "failed_count": 2,
+   "secs": 38.2
+  },
+  {
+   "id": "M05",
+   "file": "records/views.py",
+   "description": "R1 moderate 警告不再返回",
+   "expected_fail": "R08",
+   "killed": true,
+   "failed_ids": [
+    "R08",
+    "R10"
+   ],
+   "failed_count": 2,
+   "secs": 39.5
+  },
+  {
+   "id": "M06",
+   "file": "records/views.py",
+   "description": "R1 相互作用跨就诊生效（未限定同一 encounter）",
+   "expected_fail": "R09",
+   "killed": true,
+   "failed_ids": [
+    "R06",
+    "R07",
+    "R09"
+   ],
+   "failed_count": 3,
+   "secs": 38.4
+  },
+  {
+   "id": "M07",
+   "file": "records/views.py",
+   "description": "R2 FHIR gender 恒为 male",
+   "expected_fail": "I02",
+   "killed": true,
+   "failed_ids": [
+    "I02",
+    "I03"
+   ],
+   "failed_count": 2,
+   "secs": 39.5
+  },
+  {
+   "id": "M08",
+   "file": "records/views.py",
+   "description": "R2 FHIR 姓名不拆分（family=全名, given 空）",
+   "expected_fail": "I01",
+   "killed": true,
+   "failed_ids": [
+    "I01",
+    "I02"
+   ],
+   "failed_count": 2,
+   "secs": 40.4
+  },
+  {
+   "id": "M09",
+   "file": "records/views.py",
+   "description": "R2 abnormal 直接返回遗留 stored_flag",
+   "expected_fail": "I06",
+   "killed": true,
+   "failed_ids": [
+    "I06",
+    "I07",
+    "I08",
+    "I09",
+    "I11",
+    "I12"
+   ],
+   "failed_count": 6,
+   "secs": 38.7
+  },
+  {
+   "id": "M10",
+   "file": "records/views.py",
+   "description": "R3 处方写入路径去掉终态锁定",
+   "expected_fail": "A03",
+   "killed": true,
+   "failed_ids": [
+    "A03"
+   ],
+   "failed_count": 1,
+   "secs": 39.4
+  },
+  {
+   "id": "M11",
+   "file": "records/views.py",
+   "description": "R3 审计 entry_hash 写死为 0（不计算哈希链）",
+   "expected_fail": "A07",
+   "killed": true,
+   "failed_ids": [
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A13",
+    "A14",
+    "C05"
+   ],
+   "failed_count": 7,
+   "secs": 38.5
+  },
+  {
+   "id": "M12",
+   "file": "records/views.py",
+   "description": "R3 患者列表不脱敏",
+   "expected_fail": "A11",
+   "killed": true,
+   "failed_ids": [
+    "A11",
+    "A12"
+   ],
+   "failed_count": 2,
+   "secs": 38.7
+  }
+ ]
+}
