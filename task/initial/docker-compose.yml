@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ""
+      POSTGRES_DB: emr_dev
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "54330:5432"
+  app:
+    build: .
+    environment:
+      EMR_DB_NAME: emr_dev
+      EMR_DB_HOST: db
+      EMR_DB_PORT: "5432"
+      EMR_DB_USER: postgres
+      EMR_DB_PASSWORD: ""
+      EMR_DEBUG: "0"
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
