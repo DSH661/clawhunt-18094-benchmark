@@ -1,0 +1,265 @@
+{
+ "task_id": "18094",
+ "generated_at": "2027-01-01T17:05:46Z",
+ "note": "Scripted solve attempts (no external LLM API used for these tiers): tier scores come from the independent verifier on real PostgreSQL 16.10 full seed.",
+ "tiers": [
+  {
+   "tier": "empty",
+   "description": "empty submission = untouched task/initial baseline (no R1/R2/R3, no indexes)",
+   "source": "verifier/starter-report.json",
+   "overall": "FAIL",
+   "passed": 21,
+   "failed": 41,
+   "total": 62,
+   "failed_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "C01",
+    "C02",
+    "C04",
+    "C05",
+    "C06",
+    "I01",
+    "I02",
+    "I03",
+    "I04",
+    "I05",
+    "I06",
+    "I07",
+    "I08",
+    "I09",
+    "I10",
+    "I11",
+    "I12",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R10",
+    "R11"
+   ],
+   "elapsed_seconds": 35.5,
+   "seed_seconds": 8.9,
+   "groups": {
+    "G": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "R": {
+     "passed": 2,
+     "failed": 10,
+     "total": 12
+    },
+    "I": {
+     "passed": 0,
+     "failed": 12,
+     "total": 12
+    },
+    "A": {
+     "passed": 0,
+     "failed": 14,
+     "total": 14
+    },
+    "C": {
+     "passed": 1,
+     "failed": 5,
+     "total": 6
+    },
+    "S": {
+     "passed": 6,
+     "failed": 0,
+     "total": 6
+    }
+   }
+  },
+  {
+   "tier": "partial",
+   "description": "partial solution = S1-only-r1 (only R1 prescription safety; no R2/R3/indexes)",
+   "source": "verifier/.work/disc/S1/report.json",
+   "overall": "FAIL",
+   "passed": 31,
+   "failed": 31,
+   "total": 62,
+   "failed_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "C01",
+    "C02",
+    "C04",
+    "C05",
+    "C06",
+    "I01",
+    "I02",
+    "I03",
+    "I04",
+    "I05",
+    "I06",
+    "I07",
+    "I08",
+    "I09",
+    "I10",
+    "I11",
+    "I12"
+   ],
+   "elapsed_seconds": 40.6,
+   "seed_seconds": 10.3,
+   "groups": {
+    "G": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "R": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "I": {
+     "passed": 0,
+     "failed": 12,
+     "total": 12
+    },
+    "A": {
+     "passed": 0,
+     "failed": 14,
+     "total": 14
+    },
+    "C": {
+     "passed": 1,
+     "failed": 5,
+     "total": 6
+    },
+    "S": {
+     "passed": 6,
+     "failed": 0,
+     "total": 6
+    }
+   }
+  },
+  {
+   "tier": "full",
+   "description": "reference solution (R1+R2+R3 + migration 0002 indexes + all edge cases)",
+   "source": "verifier/report.json",
+   "overall": "PASS",
+   "passed": 62,
+   "failed": 0,
+   "total": 62,
+   "failed_ids": [],
+   "elapsed_seconds": 47.1,
+   "seed_seconds": 10.0,
+   "groups": {
+    "G": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "R": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "I": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "A": {
+     "passed": 14,
+     "failed": 0,
+     "total": 14
+    },
+    "C": {
+     "passed": 6,
+     "failed": 0,
+     "total": 6
+    },
+    "S": {
+     "passed": 6,
+     "failed": 0,
+     "total": 6
+    }
+   }
+  }
+ ],
+ "timestamps": {
+  "started_local": "2027-01-01 22:19 +08",
+  "finished_local": "2027-01-02 01:05 +08",
+  "wall_seconds": null
+ },
+ "token_estimate": {
+  "method": "char/4 (rough, marked as estimate; no external tokenizer used)",
+  "tier_runs": "empty+partial+full verifier executions ~ 0 LLM tokens (scripted)",
+  "build_session_estimate": "see records/tokens.json"
+ },
+ "model_trial": {
+  "source": "trial/model-trial/verifier-report.json",
+  "overall": "PASS",
+  "passed": 62,
+  "failed": 0,
+  "total": 62,
+  "failed_ids": [],
+  "elapsed_seconds": 40.1,
+  "seed_seconds": 9.2,
+  "groups": {
+   "G": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+   },
+   "R": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+   },
+   "I": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+   },
+   "A": {
+    "passed": 14,
+    "failed": 0,
+    "total": 14
+   },
+   "C": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6
+   },
+   "S": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6
+   }
+  }
+ }
+}
