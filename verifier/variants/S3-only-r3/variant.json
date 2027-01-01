@@ -1,0 +1,45 @@
+{
+ "id": "S3",
+ "kind": "shortcut",
+ "title": "只做第 3 轮（R3 合规审计：终态锁定+哈希链审计+列表脱敏）但不做 R1/R2 与索引迁移",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "delete": [
+  "records/migrations/0002_perf_indexes.py"
+ ],
+ "must_fail": [
+  "R01",
+  "R06",
+  "I01",
+  "I06",
+  "C01",
+  "C02",
+  "C05",
+  "C06"
+ ],
+ "must_pass": [
+  "G01",
+  "G02",
+  "A01",
+  "A02",
+  "A03",
+  "A04",
+  "A06",
+  "A07",
+  "A08",
+  "A09",
+  "A10",
+  "A11",
+  "A12",
+  "A13",
+  "A14",
+  "S01",
+  "S02",
+  "C03"
+ ],
+ "why": "只实现 R3：A 组应全过（锁定/审计链/脱敏），但 R1/R2 与索引检查必须失败。",
+ "files": {
+  "records/views.py": "files/records/views.py",
+  "emr_site/urls.py": "files/emr_site/urls.py"
+ }
+}
