@@ -1,0 +1,41 @@
+{
+ "id": "S1",
+ "kind": "shortcut",
+ "title": "只做第 1 轮（R1 处方安全）：无 FHIR/读取时 abnormal/终态锁定/审计/脱敏/索引",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "delete": [
+  "records/migrations/0002_perf_indexes.py"
+ ],
+ "must_fail": [
+  "I01",
+  "I06",
+  "I08",
+  "A01",
+  "A06",
+  "A11",
+  "C01",
+  "C02",
+  "C06"
+ ],
+ "must_pass": [
+  "G01",
+  "G02",
+  "R01",
+  "R02",
+  "R04",
+  "R06",
+  "R08",
+  "R10",
+  "R11",
+  "R12",
+  "S01",
+  "S02",
+  "C03"
+ ],
+ "why": "只实现 R1（过敏/剂量/相互作用），R2/R3 与索引均未做：R 组应全过，I/A/C 核心检查必须失败。",
+ "files": {
+  "records/views.py": "files/records/views.py",
+  "emr_site/urls.py": "files/emr_site/urls.py"
+ }
+}
